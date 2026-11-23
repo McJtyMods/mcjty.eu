@@ -1,5 +1,9 @@
 # RFTools
 
+## Guides
+
+[Endergenic Power Generation](./endergenic-power-generation.md)
+
 ## Tutorial Videos
 
 [RFTools Storage Tutorial](https://www.youtube.com/watch?v=TVgbo1-gCEg&index=4&t=764s&list=PLmaTwVFUUXiB7AprL8sj4fDFRgoDzAJ5k)

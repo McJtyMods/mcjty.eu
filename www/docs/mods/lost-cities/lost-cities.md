@@ -41,6 +41,9 @@ Here is a gallery with screenshots: [Gallery](https://minecraft.curseforge.com/p
 ---
 
 **Lost Worlds** is a companion mod that adds two new world presets (Lost Worlds and Lost Worlds (Wastes)).
+
+Watch the [Lost Worlds video tutorial](https://youtu.be/oZSzcwYdMZo).
+
 With these world types you can generate a few different types of worlds:
 
 * **Islands**: this is a void world with floating islands. In combination with Lost Cities you can populate these islands with cities (use the 'floating' profile for that)
