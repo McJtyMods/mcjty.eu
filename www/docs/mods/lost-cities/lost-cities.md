@@ -4,6 +4,9 @@ Lost Cities is a world generation mod. Lost Worlds is a companion mod that adds 
 types that can be used in conjunction with Lost Cities. This page introduces both mods and explains
 how to configure them.
 
+The [Apocalypse tutorial](./apocalypse-tutorial.md) walks you through building a zombie apocalypse
+modpack for Minecraft 1.20.1 Forge, with glass refuges, ruined cities, hazardous air, and daytime zombies.
+
 ## Documentation by Minecraft version
 
 ### Minecraft 1.20.1 and newer (current)
