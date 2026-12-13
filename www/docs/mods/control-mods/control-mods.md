@@ -11,6 +11,8 @@ In Control uses rule files to control mob spawning, attributes, loot, experience
 
 Watch the [In Control video tutorial on building a zombie apocalypse](https://youtu.be/9Bd2QEjtIok).
 
+Watch the [In Control video tutorial debugging spawn rules](https://youtu.be/7-zXNIeEp0o).
+
 For Minecraft 1.20.1, 1.21, and newer, start with one of these pages:
 
 * [Getting started](./control-mods-20-getting-started.md) — a first working rule, a file chooser, and the JSON basics
