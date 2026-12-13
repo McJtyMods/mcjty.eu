@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 title: Troubleshooting In Control rules
 ---
 
@@ -84,7 +84,13 @@ In Control maintains its own day counter. Run `/incontrol days` to inspect or se
 
 ## “The rule loaded, but the result is unexpected”
 
-Turn on `/incontrol debug`, reproduce the problem briefly, and turn it off again. Debug output can be large, so search the log for the mob identifier and the In Control messages around the attempted spawn.
+Run `/incontrol debug` **before** reproducing the spawn. Read the report while recording is still on.
+
+- If the mob appeared, aim at it and press **I** or run `/incontrol debug mob`. Look for the first failed condition under each rule you expected to match.
+- If the mob never appeared, try `/incontrol debug lastfail minecraft:zombie` with your mob's ID. Add a rule number to find a particular denial. Only attempts blocked by `spawn.json` appear here.
+- If there is no history, check that you tested a new attempt after the last reload. Check [the spawner settings](#my-spawnerjson-rule-does-nothing) if no attempt reached `spawn.json`.
+
+See [Debugging mob spawns](./control-mods-20-debugging.md) for a worked example with light levels. Run `/incontrol debug` again when finished to stop recording and clear the reports.
 
 Also verify the value being tested:
 
@@ -99,7 +105,11 @@ Also verify the value being tested:
 | Command | Use |
 |---|---|
 | `/incontrol reload` | Reload saved rule files and report parsing errors |
-| `/incontrol debug` | Toggle detailed spawn debugging in the log |
+| `/incontrol debug` | Toggle spawn recording and server log messages |
+| `/incontrol debug mob [target]` | Inspect the mob under your crosshair or one specified mob |
+| `/incontrol debug lastfail <mob> [rule]` | Inspect the most recent denial for that mob ID, optionally by rule number |
+| `/incontrol showstats` | Write counts for both spawn files to the server log |
+| `/incontrol clearstats` | Reset the counters for a fresh test |
 | `/incontrol showmobs` | Write registered entity identifiers to the log |
 | `/incontrol info` | Show light, time, day, and structure information at your position |
 | `/incontrol list` | Count mobs currently present in the dimension |

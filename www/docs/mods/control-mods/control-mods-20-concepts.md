@@ -78,24 +78,19 @@ The `continue` field is an advanced exception. When it is `true`, the actions of
 The `when` field selects the moment at which a `spawn.json` rule is evaluated:
 
 ```text
-position ─────→ onjoin ─────→ finalize ─────→ mob exists
-   │               │              │
-spawn location   entity enters   equipment, AI,
-is checked       the world       and stats finish
-
-                                         despawn
-                                            ↑
-                                    checked much later
+position  ─────→  finalize  ─────→  onjoin  ─────→  despawn
+Check the         Set up the       Enter the       Check whether
+spawn location    mob              world           to remove it later
 ```
 
 | `when` value | Best used for | Important behavior |
 |---|---|---|
 | `position` | Ordinary natural-spawn restrictions | Default when `when` is omitted; does not cover every way an entity can enter the world |
+| `finalize` | Health, damage, speed, equipment, NBT, and AI changes | Runs during mob setup before the mob joins the world |
 | `onjoin` | Strong allow/deny checks, spawn eggs, commands, and difficult modded mobs | Also runs on chunk/world reloads and dimension transfers; use `firstjoin` to distinguish new mobs from returning ones |
-| `finalize` | Health, damage, speed, equipment, NBT, and AI changes | Runs at the final spawn setup stage |
 | `despawn` | Preventing or allowing despawning | Not a spawn check |
 
-Rules are ordered separately within each lifecycle category. Matching an `onjoin` rule does not prevent a later `finalize` category from being evaluated unless the entity itself was denied.
+The diagram shows the usual order. Some attempts bypass a stage, and a denial can end the attempt early. In Control checks the rules in file order within each stage. For example, a `finalize` rule can run before an `onjoin` rule that appears above it in the file. The [spawn report](./control-mods-20-debugging.md#read-a-report) shows which stages ran and keeps the original rule numbers.
 
 ### Limit `onjoin` rules to new mobs
 

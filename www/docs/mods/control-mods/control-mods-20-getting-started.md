@@ -63,7 +63,13 @@ We will prevent creepers from entering the world. Using `onjoin` makes this exam
 5. In Minecraft, run `/incontrol reload`.
 6. Try to use a creeper spawn egg.
 
-Expected result: the creeper does not appear. To undo the test, replace the file contents with `[]`, save it, and run `/incontrol reload` again.
+The creeper should not appear.
+
+:::tip Confirm which rule blocked the creeper
+While the rule is still in place, run `/incontrol debug` and try the egg again. Run `/incontrol debug lastfail minecraft:creeper 1` and look for `onjoin - denied by #1`. Run `/incontrol debug` again when you finish. See [Debugging mob spawns](./control-mods-20-debugging.md) for more examples.
+:::
+
+To undo the test, restore your previous `spawn.json` or use `[]` if you started with an empty file. Save it and run `/incontrol reload` again.
 
 ### What the rule says
 

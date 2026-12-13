@@ -19,6 +19,7 @@ Begin with [Getting started](./control-mods-20-getting-started.md). It includes 
 | Answers to frequently asked questions | [Common Questions (FAQ)](#common-questions-faq) |
 | A copyable solution for a common goal | [Common recipes](./control-mods-20-recipes.md) |
 | An explanation of rule order, results, and spawn timing | [How rules work](./control-mods-20-concepts.md) |
+| Why a particular mob spawned or was denied | [Debugging mob spawns](./control-mods-20-debugging.md) |
 | Help with a rule that does nothing | [Troubleshooting](./control-mods-20-troubleshooting.md) |
 | More complex multi-file examples | [Full examples library](./control-mods-20-examples.md) |
 | Every condition and compatible file | [Condition table](./control-mods-20-table.md) |
@@ -74,7 +75,7 @@ Check the required `dimension` inside `conditions`, the mob identifier, spawn di
 
 ### How do I find out why a rule is not working?
 
-Start with the [basic troubleshooting checklist](./control-mods-20-troubleshooting.md#the-basic-checklist): validate the complete file, reload it, read the log, and reduce it to one small rule. If the file loads but behaves unexpectedly, use the [diagnostic commands](./control-mods-20-troubleshooting.md#useful-diagnostic-commands).
+If the file fails to load, follow the [basic troubleshooting checklist](./control-mods-20-troubleshooting.md#the-basic-checklist). If it loads but a mob spawns unexpectedly, run `/incontrol debug` **before** the next spawn. Aim at the new mob and press **I** or run `/incontrol debug mob`. If a rule blocked the spawn, use `/incontrol debug lastfail minecraft:zombie` with the appropriate mob ID. See [Debugging mob spawns](./control-mods-20-debugging.md) for a worked example.
 
 ## Version notes
 
@@ -99,11 +100,13 @@ For users migrating from 1.19 or older:
 
 | Command | Purpose |
 |---|---|
-| `/incontrol reload` | Reload all rule files after saving changes |
-| `/incontrol debug` | Toggle detailed spawn information in the log; this can produce a lot of output |
+| `/incontrol reload` | Reload all rule files and clear recorded spawn reports while keeping the current debug setting |
+| `/incontrol debug` | Toggle server-wide spawn recording and match logging. Turning it off clears the reports |
+| `/incontrol debug mob [target]` | Show the recorded `spawn.json` checks for the mob you are looking at within 32 blocks, or for one specified mob |
+| `/incontrol debug lastfail <mob> [rule]` | Show the latest spawn denied by `spawn.json` for a mob ID, optionally by a specific rule number |
 | `/incontrol showmobs` | Write registered entity identifiers to the log |
-| `/incontrol showstats` | Write rule match statistics to the log |
-| `/incontrol clearstats` | Clear collected rule match statistics |
+| `/incontrol showstats` | Write `spawner.json` spawn counts and `spawn.json` rule statistics to the server log |
+| `/incontrol clearstats` | Reset the statistics counters |
 | `/incontrol kill` | Kill entities selected by category or identifier |
 | `/incontrol list` | List the mobs currently present in the dimension |
 | `/incontrol info` | Show light, time, day, and nearby structure information for the current position |
@@ -114,6 +117,8 @@ For users migrating from 1.19 or older:
 | `/incontrol numbers` | Show stored named numbers |
 | `/incontrol setnumber <name> <value>` | Set a named number |
 | `/incontrol area` | Show the named area at the current position |
+
+Both `debug mob` and `debug lastfail` require permission level 2. Rule numbers start at **1** in each original JSON file, even when a stage, phase or dimension filters out earlier rules. See [how to read a spawn report](./control-mods-20-debugging.md#read-a-report).
 
 ## Technical reference
 
@@ -141,13 +146,12 @@ The following rule files are currently supported:
 With this rule file you can control various aspects of when a mob should spawn (or despawn). Note that
 you cannot use this file to add new mobs to the game. For that you need to use `spawner.json` too.
 
-Rules in this file are essentially split into four different categories:
-* `position`: this is used to check if a mob is allowed to spawn in general. It's called by vanilla whenever a mob is about to spawn
-* `onjoin`: rules in this category are checked whenever a mob joins the world. This is a stronger check because it's also fired for spawn eggs and when a mob enters another dimension
-* `finalize`: this is the final step in spawning a mob. Rules in this category can change stats or equipment of the mob. You can also still cancel the spawn here
-* `despawn`: this is called whenever a mob is about to despawn. You can use this to prevent despawning
+The `when` setting selects one of four stages. It defaults to `position`.
 
-The category of a spawn rule is set with the new `when` keyword. This keyword is optional and defaults to `position`.
+* `position` checks whether a mob can spawn at a particular location. Some spawn methods bypass this stage.
+* `finalize` runs during mob setup, before the mob joins the world. Rules can change stats or equipment and can still cancel the spawn.
+* `onjoin` runs when a mob joins the world. It also covers spawn eggs, loading saved mobs and dimension changes.
+* `despawn` runs when a mob might despawn. You can use this stage to prevent despawning. It falls outside the spawn report.
 
 #### First joins: `firstjoin`
 
@@ -174,17 +178,8 @@ use `allow` then only your own actions will be executed.
 
 The difference between `deny` and `deny_with_actions` is that with `deny` no actions will be executed.
 
-In addition, each rule can have a `continue` keyword. This will cause a matching rule to work but then continue
-processing potential different rules (remember! Rules are executed in order)
-
-:::danger Warning
-Rules are executed in order PER category! For every spawn that happens every rule is evaluated from top to bottom.
-The first rule that matches ALL the conditions will be executed and the rest is ignored (unless
-you use the `continue` keyword).
-:::
-
-:::danger Warning
-This does also mean that a rule of one category that is executed will not stop the execution of rules in other categories.
+:::info Rule order within each stage
+In Control checks active rules from top to bottom within each stage. The first match ends that stage unless the rule has `"continue": true`. If the spawn goes ahead, the next stage checks its own rules. A denial that blocks the spawn ends the [report](./control-mods-20-debugging.md#read-a-report) at that stage.
 :::
 
 :::danger Warning

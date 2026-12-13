@@ -1,5 +1,5 @@
 ---
-sidebar_position: 7
+sidebar_position: 8
 title: In Control examples library
 ---
 
@@ -1252,28 +1252,18 @@ that are not part of the regular "conditions" block. This is just example, remov
 
 4) spawn.json — enforce “only zombies”, delay the apocalypse 2 days, keep houses safe, and scale difficulty over time
 
-Because spawner.json uses "norestrictions", we must use "when": "onjoin" for allow/deny positioning rules. "norestrictions" makes it
-so that regular rules in spawn.json don't fire. But they will fire with "onjoin" and "finalize".
-We use "when": "finalize" to equip helmets and to buff zombies based on phases.
+This example uses `norestrictions` in `spawner.json`. On 1.20.1 that bypasses the `position` check for these extra attempts. The `finalize` rules equip and strengthen zombies, then the `onjoin` rules decide which mobs may enter the world.
 
-The first four rules happen in "when": "onjoin" which means they happen first. If the fourth rule denies a spawn the "finalize" rules also will not happen.
+At `finalize`, rule #5 gives zombies extra health at night. Its `"continue": true` lets rules #6 through #8 supply a helmet and any additional boosts. The `after_day5` phase stays active during `after_day10`, so the stronger day 10 rule comes first.
 
-- First rule will deny all hostile mob spawns in the safe zone.
-- The second rule denies all zombie spawns for the safe time which is for the first two days.
-- After day 2: allow zombies with block light 0 or 1. This will allow zombies to spawn at the surface during the day (because we only look at block light) and also in caves
-- Then deny all hostile spawns
+At `onjoin`, In Control checks the first four rules in file order.
 
-The rules after the first four are done in the 'finalize' phase and they will enhance whatever zombie ends up spawning depending on the current active phase. Remember that
-when the phase 'after_day10' is active, the phases 'after_day5' and 'after_day2' will also be active. For that reason we put the rule for 'after_day10' first so that
-the other rules will not get activated (rules are executed in order, first rule that matches will fire).
+- Rule #1 denies all hostile mobs in the safe zone.
+- Rule #2 denies zombies during the first two days.
+- Rule #3 then allows zombies with block light 0 or 1. This includes daylight on the surface because the rule only checks block light.
+- Rule #4 denies any remaining hostile mobs.
 
-Note about the first "finalize" rule. This one gives a small boost to health to all zombies that spawn at night. Because it uses "continue": true this rule will also
-not stop execution of further rules. Which means that at night zombies will get that health boost in addition to the helmet and other boosts that are applied later.
-
-Let's clarify "when" a bit ('onjoin' and 'finalize'). Every zombie that spawns will go through this file at least three times. The first time is called only for
-natural spawning ("when": "position") but we don't use that here. Note that because we use "norestrictions" in spawner.json the zombies that are spawn there will not
-even go through the 'position' setup). The second time is when the zombie is added to the world ("when": "onjoin"). Here is where we do the majority of the work
-checking if the spawn should go through or not. The final time is when the zombie has successfully been added to the world. Here we set up equipment and stats.
+To check the safe zone, enable `/incontrol debug` before a zombie tries to spawn there. Run `/incontrol debug lastfail minecraft:zombie 1` to see the last attempt blocked by the safe-zone rule. In the [spawn report](./control-mods-20-debugging.md#read-a-report), you can see rules #5 and higher under `finalize` before `onjoin - denied by #1`. Run `/incontrol debug` again when finished.
 
 ```json title="spawn.json"
 [
