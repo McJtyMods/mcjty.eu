@@ -168,6 +168,7 @@ These examples combine several systems. Read [How rules work](./control-mods-20-
 - [Extra mobs in deserts](./control-mods-20-examples.md#spawner-advanced-example-extra-mobs-in-deserts)
 - [A world that becomes dangerous after a wither appears](./control-mods-20-examples.md#making-a-dangerous-world-after-spawning-a-wither)
 - [Change what a mob spawner produces](./control-mods-20-examples.md#changing-what-a-spawner-spawns)
+- [Repair an entity in two steps using different materials](./control-mods-20-examples.md#repair-an-entity-in-two-steps)
 - [Spawn wither skeletons after enough diamond ore is mined](./control-mods-20-examples.md#spawning-wither-skeletons-as-soon-as-too-many-diamond-ore-blocks-are-mined)
 - [Complete zombie apocalypse scenario](./control-mods-20-examples.md#scenario-zombie-apocalypse-world)
 

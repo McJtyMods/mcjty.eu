@@ -14,7 +14,8 @@ This is the complete examples library. If you are new to In Control, begin with 
 | Restrict spawning | [Safe area](#using-areas-for-safe-spawn), [biome allow-list](#spawns-allow-only-in-plains-biome), [mob count limit](#spawn-prevent-too-many-zombies), [height restriction](#spawn-allow-based-on-height) |
 | Modify spawned mobs | [Stronger mobs](#spawn-beefed-up-mobs), [danger after a wither](#making-a-dangerous-world-after-spawning-a-wither) |
 | Add or increase spawning | [Villagers in water](#spawner-spawn-villagers-in-water), [more mobs after day 20](#spawner-increase-hostile-mob-spawns-after-day-20), [more zombies](#getting-zombies-to-spawn-more) |
-| Loot, effects, and interaction | [Loot](#loot-examples), [effects](#effect-examples), [block breaking](#break-events), [right-click rules](#right-click-examples) |
+| Loot, effects, and block breaking | [Loot](#loot-examples), [effects](#effect-examples), [block breaking](#break-events) |
+| Click a block or entity | [Remove a block or change a mob's health](#left-click-examples), [replace a block or lock a chest](#right-click-examples), [repair an entity with several materials](#repair-an-entity-in-two-steps) |
 | Event-driven behavior | [Mob killed](#events-spawn-chickens-when-a-cow-is-killed), [block broken](#events-spawn-wither-skeleton-when-diamond-ore-is-broken), [replacing mobs](#replacing-mobs) |
 | KubeJS integration | [Server persistent-data conditions](#kubejs-server-persistent-data-conditions) |
 | Complete advanced scenario | [Zombie apocalypse](#scenario-zombie-apocalypse-world) |
@@ -573,12 +574,75 @@ With 50% chance give an extra diamond when the player mines a diamond ore block:
 ```
 
 
-### Right Click examples
+### Left click examples
 
-Here are a few examples for `rightclicks.json`:
+Left-click dirt with an empty hand to remove it and drop its normal loot. Left-click a sheep with a stick to set its maximum and current health to 16. The sheep takes no damage from the click.
 
+This file uses the health attribute ID for 1.20.1 and 1.21.1. On 26.2 and 26.3, change `minecraft:generic.max_health` to `minecraft:max_health`. See the [click rule version table](./control-mods-20.md#left-click-and-right-click).
 
-In this example the player can only open chests with a stick in his or her hand:
+```json title="leftclicks.json"
+[
+  {
+    "block": "minecraft:dirt",
+    "helditem": {"empty": true},
+    "setblock": "minecraft:air",
+    "dropblock": true,
+    "result": "deny"
+  },
+  {
+    "entity": "minecraft:sheep",
+    "helditem": "minecraft:stick",
+    "attributes": {"minecraft:generic.max_health": 16},
+    "nbt": {"Health": 16},
+    "result": "deny"
+  }
+]
+```
+
+Both rules use `"result":"deny"` so the actions replace normal mining or attacking. To run an action and let the attack continue, use `"result":"default"`.
+
+### Right click examples
+
+Right-click sand with a stick to turn it into glass. The rule takes one stick and leaves no sand drop. Add `"dropblock":true` to drop the original sand as well.
+
+```json title="rightclicks.json"
+[
+  {
+    "block": "minecraft:sand",
+    "helditem": "minecraft:stick",
+    "consume": true,
+    "setblock": "minecraft:glass",
+    "result": "deny"
+  }
+]
+```
+
+To spend a stick from the off hand, add `"hand":"off"` to the rule and leave your main hand empty. Minecraft must try the off hand for the rule to run.
+
+On **1.20.1 and 1.21.1**, these rules edit a barrel in place and keep its inventory. Right-click with an empty main hand to set the lock. Right-click with a tripwire hook to clear it. The `matchnbt` check leaves barrels with other lock names alone when using the hook.
+
+```json title="rightclicks.json"
+[
+  {
+    "block": "minecraft:barrel",
+    "hand": "main",
+    "helditem": {"empty": true},
+    "nbt": {"Lock": "Workshop"},
+    "result": "deny"
+  },
+  {
+    "block": "minecraft:barrel",
+    "helditem": "minecraft:tripwire_hook",
+    "matchnbt": {"Lock": "Workshop"},
+    "nbt": {"Lock": ""},
+    "result": "deny"
+  }
+]
+```
+
+On **26.2 and 26.3**, the lock format changed. To try a simple edit on these versions, use just the first rule and replace `"nbt":{"Lock":"Workshop"}` with `"nbt":{"CustomName":"Workshop"}` to name the barrel.
+
+The following chest rules use the existing `playerhelditem` condition. A player can open a chest only with a stick in the main hand.
 
 ```json title="rightclicks.json"
 [
@@ -622,6 +686,47 @@ If we extend this example with another rule then we can also make sure that the 
   }
 ]
 ```
+
+### Repair an entity in two steps
+
+Right-click an iron golem with **two copper ingots**, then with **one redstone dust**. The second step restores the golem to 100 health. Each golem remembers its own progress across saves, so another player can finish the job. See the [click rule reference](./control-mods-20.md#left-click-and-right-click) for supported versions.
+
+```json title="rightclicks.json"
+[
+  {
+    "entity": "minecraft:iron_golem",
+    "helditem": "minecraft:copper_ingot",
+    "notentitydata": {"frame": true},
+    "consume": 2,
+    "setentitydata": {"frame": true},
+    "result": "deny"
+  },
+  {
+    "entity": "minecraft:iron_golem",
+    "helditem": "minecraft:redstone",
+    "entitydata": {"frame": true},
+    "notentitydata": {"repaired": true},
+    "consume": 1,
+    "nbt": {"Health": 100},
+    "setentitydata": {"repaired": true},
+    "result": "deny"
+  }
+]
+```
+
+Try redstone first or hold just one copper ingot. Neither action should cost anything. After the copper step, try copper again. The `frame` flag prevents a second charge. The `repaired` flag does the same for redstone. This example allows one repair per golem, even if it takes damage later.
+
+**Adapting the repair to a modded entity.** Replace the entity ID and materials. The `setentitydata` action records progress for your rules. The `nbt` action performs the actual repair here. Compare the target's saved data before and after a normal repair to find the field to change in place of `Health`. For repeatable repairs, reset both flags to `false` when the target breaks again.
+
+To inspect the nearest golem, run `/data get entity @e[type=minecraft:iron_golem,sort=nearest,limit=1]`. To see just its progress after the first step, append a space and the path for your loader.
+
+| Loader | Path for `/data get entity` |
+|---|---|
+| Forge | `ForgeData.incontrol` |
+| NeoForge | `NeoForgeData.incontrol` |
+| Fabric | `"fabric:attachments"."incontrol:click_data"` |
+
+Use the same `entitydata` conditions on every loader. The paths in this table are only for inspecting saved data.
 
 ### Events: spawn chickens when a cow is killed
 

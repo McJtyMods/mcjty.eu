@@ -11,14 +11,22 @@ When a rule does not work, first determine whether the file failed to load or wh
 
 1. Confirm the file is in `config/incontrol` and has the exact expected name.
 2. Check that the outermost JSON value is a list: `[` at the start and `]` at the end.
-3. Paste the complete file into the [Control Validator](/control-validator).
+3. For `spawn.json`, `spawner.json` and `phases.json`, paste the complete file into the [Control Validator](/control-validator).
 4. Run `/incontrol reload` after saving.
 5. Read any red In Control message in chat.
 6. Check the Minecraft server or client log for the detailed parsing error.
 7. Temporarily reduce the file to one small rule and test again.
 8. Add conditions back one at a time.
 
-The validator currently covers `spawn.json`, `spawner.json`, and `phases.json`. The game and log remain the source of truth for the exact installed mod version.
+The game and log remain the source of truth for the exact installed mod version.
+
+## My click rule does nothing
+
+- Check your installed version against the [click rule version table](./control-mods-20.md#left-click-and-right-click). Both files use `entity` for an entity type and `block` for a block. Omitting both matches blocks only.
+- Aim at a target you can click in the world. Ordinary dropped items and clicks in the air do not trigger these rules.
+- Check the hand and stack size. A rule with `"consume":2` needs at least two items in the selected hand. If the main hand handles a right click, Minecraft may never try the off hand.
+- If an earlier rule matches the same target, move the more specific rule up. If the normal attack or use still happens, set `"result":"deny"`.
+- If a repair consumes materials but changes nothing, inspect the target with `/data get entity`. Check the saved field name and numeric type. A `setentitydata` flag only tracks progress. See [the repair example](./control-mods-20-examples.md#repair-an-entity-in-two-steps) for the inspection commands.
 
 ## “My `spawn.json` allow rule does nothing”
 

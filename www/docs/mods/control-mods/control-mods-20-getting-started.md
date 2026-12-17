@@ -21,7 +21,9 @@ In Control uses several files because they react to different things. For a firs
 | Change a spawned mob's health, damage, speed, equipment, or AI | `spawn.json` with `"when": "finalize"` |
 | Change drops or experience | `loot.json` or `experience.json` |
 | React when a mob dies or a block breaks | `events.json` |
-| Prevent breaking, placing, or clicking a block | `breakevents.json`, `placeevents.json`, `leftclicks.json`, or `rightclicks.json` |
+| Prevent breaking or placing a block | `breakevents.json` or `placeevents.json` |
+| React when a player starts mining a block or attacks an entity | [`leftclicks.json`](./control-mods-20-examples.md#left-click-examples) |
+| React when a player uses a block or interacts with an entity | [`rightclicks.json`](./control-mods-20-examples.md#right-click-examples) |
 | Give a reusable name to a time or world condition | `phases.json` |
 | Give a name to a region | `areas.json` |
 

@@ -5,7 +5,7 @@ title: In Control 1.20.1+ reference
 
 # In Control documentation (1.20.1 and newer)
 
-[In Control](https://www.curseforge.com/minecraft/mc-mods/in-control) uses JSON rule files to control mob spawning, attributes, loot, experience, player effects, block interactions, and event-driven spawns.
+[In Control](https://www.curseforge.com/minecraft/mc-mods/in-control) uses JSON rule files to control mob spawning, attributes, loot, experience, player effects, interactions with blocks and entities, and event-driven spawns.
 
 :::tip New to In Control?
 Begin with [Getting started](./control-mods-20-getting-started.md). It includes a five-minute working rule and a short JSON guide.
@@ -18,6 +18,7 @@ Begin with [Getting started](./control-mods-20-getting-started.md). It includes 
 | A first working configuration | [Getting started](./control-mods-20-getting-started.md) |
 | Answers to frequently asked questions | [Common Questions (FAQ)](#common-questions-faq) |
 | A copyable solution for a common goal | [Common recipes](./control-mods-20-recipes.md) |
+| An action when a player clicks a block or entity | [Click rules](#left-click-and-right-click) |
 | An explanation of rule order, results, and spawn timing | [How rules work](./control-mods-20-concepts.md) |
 | Why a particular mob spawned or was denied | [Debugging mob spawns](./control-mods-20-debugging.md) |
 | Help with a rule that does nothing | [Troubleshooting](./control-mods-20-troubleshooting.md) |
@@ -136,8 +137,8 @@ The following rule files are currently supported:
 * `effects.json`: with this file you can add effects to the player based on various conditions
 * `breakevents.json`: with this file you can add effects to the player or world when a block is broken (and also prevent the block from breaking)
 * `placeevents.json`: with this file you can add effects to the player or world when a block is placed (and also prevent the block from being placed)
-* `rightclicks.json`: with this file you can add effects to the player or world when the player right-clicks a block (and also prevent interaction)
-* `leftclicks.json`: with this file you can add effects to the player or world when the player left-clicks a block (and also prevent interaction)
+* [`rightclicks.json`](#left-click-and-right-click) runs actions when a player uses a block or interacts with an entity. You can cancel normal use.
+* [`leftclicks.json`](#left-click-and-right-click) runs actions when a player starts mining a block or attacks an entity. You can cancel mining or the attack.
 * `areas.json`: with this file you can define named areas that can be used by the rules
 * `events.json`: with this file you can define events that allow you to spawn mobs whenever something happens. Currently implemented 'mob_killed', 'block_broken', 'command', and 'custom' events
 
@@ -645,7 +646,7 @@ Keep in mind that some of these rules can be expensive so using a higher timeout
 Then there are a number of actions:
 
 * `explosion`: this is a string as follows: `<strength>,<flaming>,<smoking>`. For example `10,true,true` and it will cause an explosion with the given strength
-* `setblock`: this is a JSON with a block description to place: `{ 'block': 'minecraft:chest', 'properties': { 'name': 'facing', 'value': 'west' } }`
+* `setblock` accepts a block ID such as `"minecraft:glass"` or a block with state properties such as `{"block":"minecraft:chest","properties":[{"name":"facing","value":"west"}]}`.
 * `give`: this is either a single string or a list of strings. Every string represents a possible item that the player will get. You can also specify a weight with this by adding `<number>=` in front of the string. Like this: `1=minecraft:diamond_sword`, `2=minecraft:iron_sword`
 * `drop`: this is either a single string or a list of strings. Every string represents a possible item that will be dropped. You can also specify a weight with this by adding `<number>=` in front of the string. Like this: `1=minecraft:diamond_sword`, `2=minecraft:iron_sword`
 * `potion`: this is either a single string or a list of strings. Every string represents a potion effect which is indicated like this: `<potion>,<duration>,<amplifier>`. For example `minecraft:invisibility,10,1`
@@ -666,11 +667,53 @@ There is no `timeout` keyword here.
 In addition to the actions that you can do for effects this also has a `result` output which can be `allow` or `deny`.
 Note that (in contrast with `spawn.json`) the other actions are still executed even if the rule says `deny`!
 
-#### Left click and Right click
+#### Left click and right click
 
-There is no `timeout` keyword here.
-In addition to the actions that you can do for effects this also has a `result` output which can be `allow` or `deny`.
-Note that (in contrast with `spawn.json`) the other actions are still executed even if the rule says `deny`!
+Use `leftclicks.json` for mining and attacks, or `rightclicks.json` for use and interaction. Both files take a JSON array in `config/incontrol/`. **The first matching rule runs.** Put specific rules before broader ones. Click rules have no `timeout`.
+
+Use `block` to select a block or `entity` to select an entity. **Rules without `entity` still apply only to blocks**, even if they omit `block`. Existing block rules keep their main-hand behavior. Clicking air does not trigger either file.
+
+The expanded click rules are available starting with these versions. The last column gives the attribute ID to use when changing maximum health.
+
+| Minecraft | Loader | In Control | Max health attribute |
+|---|---|---|---|
+| 1.20.1 | Forge | 9.6.0 | `minecraft:generic.max_health` |
+| 1.21.1 | NeoForge and Fabric | 10.4.0 | `minecraft:generic.max_health` |
+| 26.2 | NeoForge and Fabric | 11.1.0 | `minecraft:max_health` |
+| 26.3 | NeoForge and Fabric | 12.1.0 | `minecraft:max_health` |
+
+##### Choose the target and hand
+
+| Condition | Example value | What it checks |
+|---|---|---|
+| `block` | `"minecraft:dirt"` | The clicked block. Accepts [block filters](#block-filters). |
+| `entity` | `"minecraft:iron_golem"` | The clicked entity. Accepts an entity type ID, a tag such as `"#minecraft:skeletons"`, or a list of IDs and tags. Use it in place of `block`. |
+| `hand` | `"main"` or `"off"` | Left clicks use the main hand. Right clicks default to the main hand. An off-hand rule can run only if Minecraft tries that hand. |
+| `helditem` | `{"empty":true}` | The selected hand must be empty. Use `{"empty":false}` for any item, an [item filter](#item-filters) for a specific material, or omit `helditem` for either an empty or a filled hand. |
+| `matchnbt` | `{"Silent":true}` | The listed fields must match the saved NBT of the entity or block entity. |
+| `entitydata` | `{"frame":true}` | The clicked entity must have all the listed progress fields and values. |
+| `notentitydata` | `{"repaired":true}` | Excludes an entity matching all the listed fields. A missing `repaired` flag passes this check. |
+
+`lackhelditem` also uses the selected hand. `playerhelditem` always tests the player's main hand and `offhanditem` always tests the off hand. For example, `"offhanditem":"minecraft:torch"` can be a condition on a main-hand click. To take a torch from the off hand, combine `"hand":"off"`, `"helditem":"minecraft:torch"` and `"consume":true`.
+
+##### Choose what happens
+
+**`"result":"deny"` runs the actions and cancels normal mining, attacking or use.** Omit `result` or use `"default"` to let Minecraft continue after the actions. `"allow"` also lets entity interactions continue and keeps the existing block-use behavior. Messages and inventory actions affect the clicking player.
+
+| Action | Example value | What it does |
+|---|---|---|
+| `consume` | `true` or `2` | Takes one item or the specified count from the selected hand, even in creative mode. If the stack is too small, the rule does not match. Defaults to `false`. |
+| `setblock` | `"minecraft:air"` | Removes the block. Use another block ID or a [block with state properties](#effects) to replace it. |
+| `dropblock` | `true` | Requires `setblock`. When the block type changes, generates the original block's normal loot using its block entity and the held tool. The loot table may yield nothing. Defaults to `false`. |
+| `nbt` | `{"Health":100}` | Merges saved fields into a non-player entity or a block entity. With `setblock`, it edits the replacement block entity. |
+| `attributes` | `{"minecraft:generic.max_health":40}` | Sets base values on a living entity before applying `nbt`. Registered mod attributes work too. The target must have every listed attribute. See the version table for the correct IDs. |
+| `setentitydata` | `{"frame":true}` | Merges progress fields into the clicked entity. They survive saves and are shared by all players interacting with that entity. |
+
+`setblock` and `dropblock` are for blocks only. Use `drop` for explicitly named items. The existing `sethelditem` and `setheldamount` actions operate on the selected hand.
+
+Use `matchnbt` and `nbt` for fields that Minecraft or the target mod saves. Supply a JSON object or a quoted SNBT compound. Numeric types matter when matching, so use `"matchnbt":"{Health:100f}"` for a float. Merging preserves unrelated fields and replaces lists as a whole. On 1.21.1 and the 26.x versions above, you can also edit saved block entity components with `"nbt":{"components":{"minecraft:custom_data":{"serviced":true}}}`.
+
+Use `entitydata`, `notentitydata` and `setentitydata` for your own progress flags. The target mod does not need to know about them. See [click examples for blocks and entities](./control-mods-20-examples.md#left-click-examples) and [a two-step repair](./control-mods-20-examples.md#repair-an-entity-in-two-steps).
 
 ## Phase System
 

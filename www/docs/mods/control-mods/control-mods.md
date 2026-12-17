@@ -5,7 +5,7 @@ title: In Control
 
 # In Control documentation
 
-In Control uses rule files to control mob spawning, attributes, loot, experience, player effects, block interactions, and more.
+In Control uses rule files to control mob spawning, attributes, loot, experience, player effects, and interactions with blocks and entities.
 
 ## Current versions
 
@@ -18,6 +18,7 @@ For Minecraft 1.20.1, 1.21, and newer, start with one of these pages:
 * [Getting started](./control-mods-20-getting-started.md) — a first working rule, a file chooser, and the JSON basics
 * [Common Questions (FAQ)](./control-mods-20.md#common-questions-faq) — short answers to frequent questions, with links to explanations and examples
 * [Common recipes](./control-mods-20-recipes.md) — copyable configurations organized by goal
+* [Click rules](./control-mods-20.md#left-click-and-right-click) — replace blocks, change entities, or [repair an entity in two steps](./control-mods-20-examples.md#repair-an-entity-in-two-steps)
 * [Technical reference](./control-mods-20.md) — every system and advanced setting
 * [Debugging mob spawns](./control-mods-20-debugging.md) — inspect a mob in game or find the rule that blocked a spawn
 * [Troubleshooting](./control-mods-20-troubleshooting.md) — a diagnostic checklist and common failure modes

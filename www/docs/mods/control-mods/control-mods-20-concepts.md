@@ -102,6 +102,8 @@ This is the first join of the mob, not its first match against a rule. If the ot
 
 ## Results
 
+The table below applies to `spawn.json`. In [click rules](./control-mods-20.md#left-click-and-right-click), `"result":"deny"` runs the rule's actions and cancels the normal interaction. Use it when a repair should consume materials and prevent an attack or normal use.
+
 | Result | Meaning | Do other actions run? |
 |---|---|---:|
 | `default` | Preserve the normal Minecraft decision and restrictions | Yes |
