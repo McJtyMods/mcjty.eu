@@ -1,13 +1,14 @@
 ---
-sidebar_position: 3
+sidebar_position: 2
 title: Getting started with In Control
+sidebar_label: Getting started
 ---
 
 # Getting started with In Control
 
 This guide assumes that you have never written JSON. By the end, you will have made one rule, reloaded it without restarting Minecraft, and tested that it works.
 
-These instructions are for Minecraft 1.20.1 and newer. Individual settings can differ between versions, so check the version notes in the [technical reference](./control-mods-20.md#version-notes) when copying an advanced rule.
+These instructions are for Minecraft 1.20.1 and newer. Individual settings can differ between versions, so check the version notes in the [technical reference](./reference/control-mods-20.md#version-notes) when copying an advanced rule.
 
 ## First: choose the right file
 
@@ -20,10 +21,11 @@ In Control uses several files because they react to different things. For a firs
 | Add a mob somewhere it does not normally spawn | `spawner.json` |
 | Change a spawned mob's health, damage, speed, equipment, or AI | `spawn.json` with `"when": "finalize"` |
 | Change drops or experience | `loot.json` or `experience.json` |
-| React when a mob dies or a block breaks | `events.json` |
+| React to a kill, a broken block, a phase change, an area crossing or a new day | [`events.json`](./reference/control-mods-20.md#events) |
+| Send a message, play a sound or show particles when an event fires | [Event actions](./reference/control-mods-20.md#event-actions) in `events.json` |
 | Prevent breaking or placing a block | `breakevents.json` or `placeevents.json` |
-| React when a player starts mining a block or attacks an entity | [`leftclicks.json`](./control-mods-20-examples.md#left-click-examples) |
-| React when a player uses a block or interacts with an entity | [`rightclicks.json`](./control-mods-20-examples.md#right-click-examples) |
+| React when a player starts mining a block or attacks an entity | [`leftclicks.json`](./reference/control-mods-20.md#left-click-and-right-click) |
+| React when a player uses a block or interacts with an entity | [`rightclicks.json`](./reference/control-mods-20.md#left-click-and-right-click) |
 | Give a reusable name to a time or world condition | `phases.json` |
 | Give a name to a region | `areas.json` |
 
@@ -45,10 +47,10 @@ spawner.json creates an extra spawn attempt
 
 ## Your first rule
 
-We will prevent creepers from entering the world. Using `onjoin` makes this example easy to test with a spawn egg.
+We will prevent creepers from entering the world. Using [`onjoin`](./reference/control-mods-20.md#ic-onjoin) makes this example easy to test with a spawn egg.
 
 1. Open the `config/incontrol` directory of the Minecraft instance or server.
-2. Create a plain-text file named `spawn.json` if it does not already exist.
+2. Create a plain-text file named [`spawn.json`](./reference/control-mods-20.md#spawnjson) if it does not already exist.
 3. Copy the **entire** example below, including the square brackets.
 
 ```json title="spawn.json"
@@ -62,13 +64,13 @@ We will prevent creepers from entering the world. Using `onjoin` makes this exam
 ```
 
 4. Save the file.
-5. In Minecraft, run `/incontrol reload`.
+5. In Minecraft, run [`/incontrol reload`](./reference/control-mods-20.md#commands).
 6. Try to use a creeper spawn egg.
 
 The creeper should not appear.
 
 :::tip Confirm which rule blocked the creeper
-While the rule is still in place, run `/incontrol debug` and try the egg again. Run `/incontrol debug lastfail minecraft:creeper 1` and look for `onjoin - denied by #1`. Run `/incontrol debug` again when you finish. See [Debugging mob spawns](./control-mods-20-debugging.md) for more examples.
+While the rule is still in place, run [`/incontrol debug`](./reference/control-mods-20-debugging.md#record-a-spawn-attempt) and try the egg again. Run [`/incontrol debug lastfail minecraft:creeper 1`](./reference/control-mods-20-debugging.md#look-up-a-denial) and look for `onjoin - denied by #1`. Run `/incontrol debug` again when you finish. See [Debugging mob spawns](./reference/control-mods-20-debugging.md) for more examples.
 :::
 
 To undo the test, restore your previous `spawn.json` or use `[]` if you started with an empty file. Save it and run `/incontrol reload` again.
@@ -77,9 +79,9 @@ To undo the test, restore your previous `spawn.json` or use `[]` if you started 
 
 - `[` and `]` contain the complete list of rules in this file.
 - `{` and `}` contain one rule.
-- `"mob": "minecraft:creeper"` is a condition: this rule only matches creepers.
-- `"when": "onjoin"` checks an entity as it enters the world. This includes spawn eggs.
-- `"result": "deny"` is the action: prevent the matching entity from entering the world.
+- [`"mob": "minecraft:creeper"`](./reference/control-mods-20.md#ic-mob) limits the rule to creepers.
+- [`"when": "onjoin"`](./reference/control-mods-20.md#ic-onjoin) checks an entity as it enters the world. This includes spawn eggs.
+- [`"result": "deny"`](./reference/control-mods-20.md#results-and-rule-order) prevents the matching entity from entering the world.
 
 ## JSON survival guide
 
@@ -130,7 +132,7 @@ Some settings also accept a list. This condition matches either a creeper or a p
 
 ### Conditions in one rule are combined
 
-This rule matches only zombies that are both in the Overworld **and** above height 100:
+This rule matches zombies only when both the [`dimension`](./reference/control-mods-20.md#ic-dimension) and [`minheight`](./reference/control-mods-20.md#ic-minheight) conditions pass. They must be in the Overworld at Y = 100 or higher.
 
 ```json
 {
@@ -165,7 +167,6 @@ The validator catches many common mistakes, but it does not yet cover every rule
 
 ## What to read next
 
-- Choose a copyable solution from [Common recipes](./control-mods-20-recipes.md).
-- Learn why rule order and spawn timing matter in [How rules work](./control-mods-20-concepts.md).
-- If a rule does nothing, follow the [Troubleshooting guide](./control-mods-20-troubleshooting.md).
-- Look up every available setting in the [technical reference](./control-mods-20.md) and [condition table](./control-mods-20-table.md).
+**Reference manual** — Read [How rules work](./reference/control-mods-20-concepts.md) to understand rule order and spawn timing. Look up settings in the [technical reference](./reference/control-mods-20.md) and [condition table](./reference/control-mods-20-table.md). If a rule does nothing, start with [Troubleshooting](./reference/control-mods-20-troubleshooting.md).
+
+**Examples and projects** — Try a short configuration from [Common recipes](./examples/control-mods-20-recipes.md), browse the [Examples library](./examples/control-mods-20-examples.md) by topic, or build a complete scenario with [Projects](./examples/control-mods-20-projects.md).

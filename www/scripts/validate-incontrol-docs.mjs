@@ -1,9 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 const docsDirectory = new URL("../docs/mods/control-mods/", import.meta.url);
-const filenames = (await readdir(docsDirectory))
-  .filter((name) => name.startsWith("control-mods-20") && name.endsWith(".md"))
+const filenames = (await readdir(docsDirectory, { recursive: true }))
+  .filter(
+    (name) =>
+      basename(name).startsWith("control-mods-20") && name.endsWith(".md"),
+  )
   .sort();
 
 let checked = 0;

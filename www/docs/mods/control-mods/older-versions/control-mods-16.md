@@ -1,5 +1,7 @@
 ---
-sidebar_position: 91
+sidebar_position: 2
+sidebar_label: Minecraft 1.16
+slug: /mods/control-mods/control-mods-16
 ---
 
 # Control Mods New (1.16+)
@@ -18,8 +20,8 @@ Both mods have support for:
 - [Game Stages](https://minecraft.curseforge.com/projects/game-stages)
 - [Serene Seasons](https://minecraft.curseforge.com/projects/serene-seasons)
 - [Baubles](https://minecraft.curseforge.com/projects/baubles)
-- [Lost Cities](../lost-cities/lost-cities.md)
-- [EnigmaScript](../enigma/enigma.md)
+- [Lost Cities](../../lost-cities/lost-cities.md)
+- [EnigmaScript](../../enigma/enigma.md)
 
 Because both mods have a very similar structure the documentation for them is merged.
 

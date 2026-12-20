@@ -147,6 +147,11 @@
   border-bottom: 0;
 }
 
+/* Keep linked In Control keywords visible below the sticky navbar. */
+.theme-doc-markdown [id^="ic-"] {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1.5rem);
+}
+
 /* Footer */
 .footer--dark {
   --ifm-footer-background-color: #161a19;

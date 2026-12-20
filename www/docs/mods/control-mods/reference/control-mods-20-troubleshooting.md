@@ -1,6 +1,8 @@
 ---
-sidebar_position: 7
+sidebar_position: 5
 title: Troubleshooting In Control rules
+sidebar_label: Troubleshooting
+slug: /mods/control-mods/control-mods-20-troubleshooting
 ---
 
 # Troubleshooting In Control rules
@@ -20,13 +22,26 @@ When a rule does not work, first determine whether the file failed to load or wh
 
 The game and log remain the source of truth for the exact installed mod version.
 
+## My event fired but nobody saw or heard it
+
+1. Check the [trigger and its actor](./control-mods-20.md#event-triggers). A plain `message` goes to the triggering player. For a day, phase or custom event, try `"message": {"to": "all", "text": "The rule ran."}` in a test world.
+2. Check [who receives the effect and where it plays](./control-mods-20.md#audience-and-position). With `"at": "origin"`, a player can be too far away or in another dimension. For a personal sound, try `"to": "actor"` and omit `at`.
+3. If you use `"to": "area:crypt"`, the audience consists of players currently inside. The last person to leave is already outside. Use `"to": "actor"` for a farewell to that player or `"to": "dimension"` for an announcement.
+4. For `block_broken`, check whether a rule in `breakevents.json` already handled the break. A matching rule there can prevent the event from reaching `events.json`.
+
+## My area or phase rule did nothing after reload
+
+The first area check after a reload records who is already inside. Run [`/incontrol viewarea <name>`](./control-mods-20.md#preview-an-area) after reloading, then walk across the cyan outline. Use `/incontrol area` to check your position on each side.
+
+For [`phase_changed`](./control-mods-20.md#phase-changes), inspect `/incontrol phases` and change the phase's state. Setting an active phase again produces no event. To detect the end, put `"active": false` in `parameters` and avoid requiring that phase in `conditions`.
+
 ## My click rule does nothing
 
 - Check your installed version against the [click rule version table](./control-mods-20.md#left-click-and-right-click). Both files use `entity` for an entity type and `block` for a block. Omitting both matches blocks only.
 - Aim at a target you can click in the world. Ordinary dropped items and clicks in the air do not trigger these rules.
 - Check the hand and stack size. A rule with `"consume":2` needs at least two items in the selected hand. If the main hand handles a right click, Minecraft may never try the off hand.
 - If an earlier rule matches the same target, move the more specific rule up. If the normal attack or use still happens, set `"result":"deny"`.
-- If a repair consumes materials but changes nothing, inspect the target with `/data get entity`. Check the saved field name and numeric type. A `setentitydata` flag only tracks progress. See [the repair example](./control-mods-20-examples.md#repair-an-entity-in-two-steps) for the inspection commands.
+- If a repair consumes materials but changes nothing, inspect the target with `/data get entity`. Check the saved field name and numeric type. A `setentitydata` flag only tracks progress. See [the repair example](../examples/control-mods-20-examples.md#repair-an-entity-in-two-steps) for the inspection commands.
 
 ## “My `spawn.json` allow rule does nothing”
 
@@ -88,7 +103,7 @@ Rules are usually checked from top to bottom, and evaluation stops at the first 
 
 ## “Changing `/time` does not activate my day rule”
 
-In Control maintains its own day counter. Run `/incontrol days` to inspect or set it. The counter advances on night-to-day transitions rather than simply mirroring the vanilla world time.
+Run `/incontrol days` to inspect the counter. Only an observed night-to-day transition fires `day_started`. Setting the counter directly or changing from daytime to daytime skips the event. See the [day 7 test](../examples/control-mods-20-examples.md#refill-a-daily-bounty-pool) and check whether you want [a recurring interval or a specific day](./control-mods-20.md#day-intervals).
 
 ## “The rule loaded, but the result is unexpected”
 
@@ -125,5 +140,7 @@ Also verify the value being tested:
 | `/incontrol phases` | Show active phases |
 | `/incontrol numbers` | Show stored named numbers |
 | `/incontrol area` | Show the named area at the current position |
+| [`/incontrol viewarea <name> [seconds]`](./control-mods-20.md#preview-an-area) | Show a private outline of the area for 30 seconds by default |
+| `/incontrol viewarea off` | Stop your current area preview |
 
 If the reduced one-rule test works but the full file does not, rule order or an earlier broad match is usually the next thing to inspect. See [How In Control rules work](./control-mods-20-concepts.md).

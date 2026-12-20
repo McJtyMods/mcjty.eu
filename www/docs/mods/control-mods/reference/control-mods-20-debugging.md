@@ -1,11 +1,14 @@
 ---
-sidebar_position: 6
+sidebar_position: 4
 title: Debugging mob spawns
+slug: /mods/control-mods/control-mods-20-debugging
 ---
 
 # Debugging mob spawns
 
 Why did a zombie spawn in a lit cave? Did it walk there from a darker spot? In Minecraft 1.20.1 and newer, In Control can show you the position and the `spawn.json` checks from the moment the mob spawned. You can also inspect attempts that a rule blocked.
+
+For a video walkthrough, watch [Debugging spawn rules](https://youtu.be/7-zXNIeEp0o).
 
 ## Record a spawn attempt
 

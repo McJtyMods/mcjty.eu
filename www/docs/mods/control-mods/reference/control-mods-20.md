@@ -1,30 +1,29 @@
 ---
 sidebar_position: 2
-title: In Control 1.20.1+ reference
+title: In Control technical reference
+sidebar_label: Technical reference
+slug: /mods/control-mods/control-mods-20
 ---
 
-# In Control documentation (1.20.1 and newer)
+import Anchor from "@docusaurus/Link"
 
-[In Control](https://www.curseforge.com/minecraft/mc-mods/in-control) uses JSON rule files to control mob spawning, attributes, loot, experience, player effects, interactions with blocks and entities, and event-driven spawns.
+# In Control technical reference
 
-:::tip New to In Control?
-Begin with [Getting started](./control-mods-20-getting-started.md). It includes a five-minute working rule and a short JSON guide.
-:::
+This manual covers the JSON files and commands in [In Control](https://www.curseforge.com/minecraft/mc-mods/in-control) for Minecraft 1.20.1 and newer. For a first configuration, see [Getting started](../control-mods-20-getting-started.md).
 
 ## Choose your path
 
-| If you need… | Go to… |
+| Topic | Reference |
 |---|---|
-| A first working configuration | [Getting started](./control-mods-20-getting-started.md) |
-| Answers to frequently asked questions | [Common Questions (FAQ)](#common-questions-faq) |
-| A copyable solution for a common goal | [Common recipes](./control-mods-20-recipes.md) |
-| An action when a player clicks a block or entity | [Click rules](#left-click-and-right-click) |
-| An explanation of rule order, results, and spawn timing | [How rules work](./control-mods-20-concepts.md) |
-| Why a particular mob spawned or was denied | [Debugging mob spawns](./control-mods-20-debugging.md) |
-| Help with a rule that does nothing | [Troubleshooting](./control-mods-20-troubleshooting.md) |
-| More complex multi-file examples | [Full examples library](./control-mods-20-examples.md) |
-| Every condition and compatible file | [Condition table](./control-mods-20-table.md) |
-| A syntax check | [Control Validator](/control-validator) |
+| Using In Control | [FAQ](#common-questions-faq) · [Version notes](#version-notes) · [Commands](#commands) |
+| Writing a rule | [Rule files](#rule-files) · [Rule structure](#rule-structure) · [Conditions](#conditions) · [Actions](#actions) |
+| Matching values | [Expressions](#expressions) · [Day intervals](#day-intervals) · [Item filters](#item-filters) · [Block filters](#block-filters) · [Mob counter](#mob-counter) |
+| Mob spawning | [Spawn checks](#spawnjson) · [Results and rule order](#results-and-rule-order) · [Custom spawner](#custom-spawner-system-spawnerjson) · [AI](#ai-system) |
+| Drops and players | [Loot](#loot-control) · [Experience](#experience) · [Effects](#effects) |
+| Interactions | [Breaking and placing blocks](#break-and-place) · [Left and right clicks](#left-click-and-right-click) |
+| World state | [Phases](#phase-system) · [Numbers](#number-system) · [Areas](#areas) · [Events](#events) |
+
+See the [condition table](./control-mods-20-table.md) to check which fields a file accepts. To investigate a rule in game, use [Debugging mob spawns](./control-mods-20-debugging.md) or [Troubleshooting](./control-mods-20-troubleshooting.md).
 
 ## Common Questions (FAQ)
 
@@ -44,11 +43,11 @@ Some modded mobs do not trigger the usual spawn-position checks. Try `"when": "o
 
 ### Why do my allow and deny rules ignore my exception?
 
-For most rule files, the first matching rule wins. Put specific exceptions before broad denial rules, and remember that `spawn.json` checks rule order separately for each `when` stage. See [rule order](./control-mods-20-concepts.md#rules-are-checked-from-top-to-bottom) and the [recipe for permitting selected hostile mobs](./control-mods-20-recipes.md#permit-only-selected-hostile-mobs).
+For most rule files, the first matching rule wins. Put specific exceptions before broad denial rules, and remember that `spawn.json` checks rule order separately for each `when` stage. See [rule order](./control-mods-20-concepts.md#rules-are-checked-from-top-to-bottom) and the [recipe for permitting selected hostile mobs](../examples/control-mods-20-recipes.md#permit-only-selected-hostile-mobs).
 
 ### Why don't my rules affect spawn eggs or `/summon`?
 
-The default `position` stage does not cover every way a mob enters the world. Use `"when": "onjoin"` when eggs and commands must also be affected. See [the recipe for disabling mobs](./control-mods-20-recipes.md#disable-one-or-more-mobs), or [the recipe for keeping eggs and commands working](./control-mods-20-recipes.md#disable-natural-hostile-spawning-but-keep-spawn-eggs-and-commands) if that is your goal.
+The default `position` stage does not cover every way a mob enters the world. Use `"when": "onjoin"` when eggs and commands must also be affected. See [the recipe for disabling mobs](../examples/control-mods-20-recipes.md#disable-one-or-more-mobs), or [the recipe for keeping eggs and commands working](../examples/control-mods-20-recipes.md#disable-natural-hostile-spawning-but-keep-spawn-eggs-and-commands) if that is your goal.
 
 ### Why did my `spawn.json` rules stop working after I added `norestrictions`?
 
@@ -56,11 +55,11 @@ On 1.20.1, `norestrictions` in `spawner.json` also bypasses the `position` stage
 
 ### How can I get zombies to spawn more often?
 
-Add a `spawner.json` rule with suitable distance, height, and count limits. Start with the [more zombies recipe](./control-mods-20-recipes.md#make-zombies-spawn-more-often). For a complete setup involving several files, see the [zombie apocalypse scenario](./control-mods-20-examples.md#scenario-zombie-apocalypse-world).
+Add a `spawner.json` rule with suitable distance, height, and count limits. Start with the [more zombies recipe](../examples/control-mods-20-recipes.md#make-zombies-spawn-more-often). For a complete setup involving several files, see the [zombie apocalypse scenario](../examples/control-mods-20-examples.md#scenario-zombie-apocalypse-world).
 
 ### How can I get zombies to spawn during the day?
 
-Normal zombie spawning is restricted by light, so zombies can already spawn in dark places during the day. To spawn them in daylight, see the [example that bypasses light restrictions](./control-mods-20-examples.md#getting-zombies-to-spawn-more). Spawning in sunlight and surviving it are separate concerns; the [zombie apocalypse scenario](./control-mods-20-examples.md#scenario-zombie-apocalypse-world) also shows how to equip zombies with helmets.
+Normal zombie spawning is restricted by light, so zombies can already spawn in dark places during the day. To spawn them in daylight, see the [example that bypasses light restrictions](../examples/control-mods-20-examples.md#getting-zombies-to-spawn-more). Spawning in sunlight and surviving it are separate concerns; the [zombie apocalypse scenario](../examples/control-mods-20-examples.md#scenario-zombie-apocalypse-world) also shows how to equip zombies with helmets.
 
 ### Why doesn't changing Minecraft's time update my day rules?
 
@@ -68,7 +67,7 @@ In Control has its own day counter. Use `/incontrol days` to inspect or change i
 
 ### Why do my `onjoin` actions repeat after a reload or dimension change?
 
-`onjoin` also runs when saved mobs load or mobs transfer between dimensions. Add `"firstjoin": true` alongside `"when": "onjoin"` to limit the rule to a new mob's first join. See [first-join tracking](#first-joins-firstjoin) and the [recipe for blocking new mobs while keeping existing ones](./control-mods-20-recipes.md#block-new-mobs-while-keeping-existing-ones).
+`onjoin` also runs when saved mobs load or mobs transfer between dimensions. Add `"firstjoin": true` alongside `"when": "onjoin"` to limit the rule to a new mob's first join. See [first-join tracking](#first-joins-firstjoin) and the [recipe for blocking new mobs while keeping existing ones](../examples/control-mods-20-recipes.md#block-new-mobs-while-keeping-existing-ones).
 
 ### Why does my `spawner.json` rule spawn nothing?
 
@@ -82,6 +81,17 @@ If the file fails to load, follow the [basic troubleshooting checklist](./contro
 
 This reference primarily describes the 1.20.1 implementation. The core rule model also applies to newer versions, but integration and Minecraft internals can differ.
 
+The following builds introduce `phase_changed`, `area_entered`, `area_left` and `day_started`, the `message`, `sound` and `particle` actions, and [area previews](#preview-an-area). They also fix [numeric day intervals](#day-intervals), [counter assignments](#changing-a-counter) and distance checks for cylinders and spheres.
+
+| Minecraft | Forge or NeoForge | Fabric |
+|---|---|---|
+| 1.20.1 | `1.20-9.7.0` (Forge) | — |
+| 1.21.1 | `1.21-10.5.0` | `1.21.1-10.5.0-fabric` |
+| 26.1.2 | `26.1.2-10.6.0` | `26.1.2-10.6.0-fabric` |
+| 26.2 | `26.2-11.2.0` | `26.2-11.2.0-fabric` |
+| 26.3 | `26.3-12.2.0` | `26.3-12.2.0-fabric` |
+| 26.4 | `26.4-13.1.0` | `26.4-13.1.0-fabric` |
+
 The optional KubeJS integration is available starting with In Control 1.20-9.5.0 and is also supported in 1.21 and newer versions. The `kubejs` condition only works when KubeJS is installed.
 
 For 1.21:
@@ -92,6 +102,7 @@ For 1.21:
 
 For users migrating from 1.19 or older:
 
+- `potentialspawn.json` belongs to the old 1.12 system. On modern versions, use `spawner.json`. The two files have different structures.
 - Fx Control was merged into In Control.
 - `special.json` was merged into `spawn.json`; use `"when": "finalize"`.
 - The old `onjoin` field became `"when": "onjoin"`.
@@ -101,7 +112,7 @@ For users migrating from 1.19 or older:
 
 | Command | Purpose |
 |---|---|
-| `/incontrol reload` | Reload all rule files and clear recorded spawn reports while keeping the current debug setting |
+| `/incontrol reload` | Reload all rule files, stop area previews and clear recorded spawn reports while keeping the current debug setting |
 | `/incontrol debug` | Toggle server-wide spawn recording and match logging. Turning it off clears the reports |
 | `/incontrol debug mob [target]` | Show the recorded `spawn.json` checks for the mob you are looking at within 32 blocks, or for one specified mob |
 | `/incontrol debug lastfail <mob> [rule]` | Show the latest spawn denied by `spawn.json` for a mob ID, optionally by a specific rule number |
@@ -111,13 +122,15 @@ For users migrating from 1.19 or older:
 | `/incontrol kill` | Kill entities selected by category or identifier |
 | `/incontrol list` | List the mobs currently present in the dimension |
 | `/incontrol info` | Show light, time, day, and nearby structure information for the current position |
-| `/incontrol days` | Show or change In Control's internal day counter |
+| `/incontrol days [number]` | Show or set In Control's day counter. Setting it directly does not fire [`day_started`](#start-of-a-new-day). |
 | `/incontrol phases` | Show active phases |
 | `/incontrol setphase <phase>` | Activate a manually controlled phase |
 | `/incontrol clearphase <phase>` | Clear a manually controlled phase |
 | `/incontrol numbers` | Show stored named numbers |
 | `/incontrol setnumber <name> <value>` | Set a named number |
 | `/incontrol area` | Show the named area at the current position |
+| [`/incontrol viewarea <name> [seconds]`](#preview-an-area) | Outline a named area with particles only you can see. Defaults to 30 seconds. |
+| `/incontrol viewarea off` | Stop your current area preview |
 
 Both `debug mob` and `debug lastfail` require permission level 2. Rule numbers start at **1** in each original JSON file, even when a stage, phase or dimension filters out earlier rules. See [how to read a spawn report](./control-mods-20-debugging.md#read-a-report).
 
@@ -140,7 +153,7 @@ The following rule files are currently supported:
 * [`rightclicks.json`](#left-click-and-right-click) runs actions when a player uses a block or interacts with an entity. You can cancel normal use.
 * [`leftclicks.json`](#left-click-and-right-click) runs actions when a player starts mining a block or attacks an entity. You can cancel mining or the attack.
 * `areas.json`: with this file you can define named areas that can be used by the rules
-* `events.json`: with this file you can define events that allow you to spawn mobs whenever something happens. Currently implemented 'mob_killed', 'block_broken', 'command', and 'custom' events
+* [`events.json`](#events) runs actions when a block breaks, a mob dies, a phase changes, a player enters or leaves an area, a day starts or another rule fires a custom event.
 
 ### `spawn.json`
 
@@ -149,9 +162,9 @@ you cannot use this file to add new mobs to the game. For that you need to use `
 
 The `when` setting selects one of four stages. It defaults to `position`.
 
-* `position` checks whether a mob can spawn at a particular location. Some spawn methods bypass this stage.
-* `finalize` runs during mob setup, before the mob joins the world. Rules can change stats or equipment and can still cancel the spawn.
-* `onjoin` runs when a mob joins the world. It also covers spawn eggs, loading saved mobs and dimension changes.
+* <Anchor id="ic-position" />`position` checks whether a mob can spawn at a particular location. Some spawn methods bypass this stage.
+* <Anchor id="ic-finalize" />`finalize` runs during mob setup, before the mob joins the world. Rules can change stats or equipment and can still cancel the spawn.
+* <Anchor id="ic-onjoin" />`onjoin` runs when a mob enters the world. It covers spawn eggs, `/summon`, loading saved mobs and dimension changes. Use [`firstjoin`](#first-joins-firstjoin) for new mobs only, or [`spawntype`](#ic-spawntype) to select a particular source.
 * `despawn` runs when a mob might despawn. You can use this stage to prevent despawning. It falls outside the spawn report.
 
 #### First joins: `firstjoin`
@@ -166,7 +179,7 @@ Using `firstjoin` with any other `when` value, or without an explicit `"when": "
 
 Join tracking is saved with the mob and survives chunk/world reloads and dimension transfers. Existing mobs loaded from disk do not count as new, even if they have never been tracked before. This condition describes the mob's first join, not the first time a particular rule matches: a mob is marked as having joined even when no rule matches. All rules evaluated during the same join see the same first-join status, including rules reached through `"continue": true`.
 
-Use `firstjoin: true` to keep an `onjoin` action from repeating on reloads or dimension transfers. See the [recipe for blocking only new mobs](./control-mods-20-recipes.md#block-new-mobs-while-keeping-existing-ones) for a complete example.
+Use `firstjoin: true` to keep an `onjoin` action from repeating on reloads or dimension transfers. See the [recipe for blocking only new mobs](../examples/control-mods-20-recipes.md#block-new-mobs-while-keeping-existing-ones) for a complete example.
 
 #### Results and rule order
 
@@ -196,9 +209,7 @@ Every rule has three parts:
 * `Actions`: This represents things that will be done when the rule is executed
 * `Extra`: Some rules need extra things to work and some conditions/actions have extra modifiers that can alter how they work
 
-Whenever something happens the corresponding rules are evaluated from top to bottom.
-In most cases the first rule that matches will be executed and further rules are ignored (the rules in `spawner.json` and `loot.json` are an exception to that.
-For these all matching rules are executed)
+Rules are evaluated from top to bottom. In most files the first match stops evaluation. In `spawner.json`, `loot.json` and [`events.json`](#events), all matching rules can run.
 
 ### Expressions
 
@@ -237,10 +248,26 @@ To clarify this. Here are a few examples:
 "time": "gt(1000)"
 ```
 
-#### Evalulate to true on the 3rd and 4th day every 10 days:
+#### Match days 3 and 4 of each ten-day cycle
 ```json
 "daycount": "repeat(10,3,4)"
 ```
+
+### Day intervals
+
+Use a positive integer for a recurring interval and a [numeric expression](#numeric-expressions) for a specific day or range. The counter starts at 0.
+
+| Setting | Matching days |
+|---|---|
+| `"daycount": 7` | 0, 7, 14, 21 and so on |
+| `"daycount": "eq(7)"` | Day 7 only |
+| `"mindaycount": 7` and `"maxdaycount": 14` | Days 7 through 13 |
+
+In `phases.json`, put these settings inside `conditions`. In `spawn.json`, put them directly on the rule. On Forge 1.20.1, the same applies to `summonaid.json`. For [`day_started`](#start-of-a-new-day), use `parameters`. A new world has no dawn event on day 0.
+
+:::tip Upgrading an existing pack
+Builds before the [versions listed above](#version-notes) could report an unknown expression for an integer `daycount` and ignore that condition. If you relied on that behavior, remove just `daycount` and leave your other conditions in place. Existing expressions such as `"repeat(7,0,0)"` still work. Write an interval as `7` without quotes. The string `"7"` is an invalid expression.
+:::
 
 ### Item filters
 
@@ -359,8 +386,8 @@ Here are the possibilities on an individual block filter:
   * `properties`: (only if `block` is used). This is a JSON array with properties to match against. As soon as this is present a blockstate will be constructed made out of the block and the properties specified here and the match has to be exact. So properties that are not specified here will be put to their default value
   * `tag`: a string indicating a tag (for example `forge:barrels/wooden`, `minecraft:planks`, ...)
   * `mod`: a string indicating the modid for the block
-  * `energy`: an expression which will be evaluated to the amount of Forge Energy present in the block
-  * `contains`: either a single JSON object or else an array of JSON objects representing item filters as explained in the item filter section. The contains test will succeed if it finds any matching item in the inventory (if the block to test actually represents an inventory)
+  * <Anchor id="ic-energy" />`energy`: an expression which will be evaluated to the amount of Forge Energy present in the block
+  * <Anchor id="ic-contains" />`contains`: either a single JSON object or else an array of JSON objects representing item filters as explained in the item filter section. The contains test will succeed if it finds any matching item in the inventory (if the block to test actually represents an inventory)
   * `side`: this is a modifier for both `energy` and `contains`. If present it will indicate the side from which we want to examine the energy or inventory contents. If not present the 'null' side is used. This should be a string like `east`, `west`, `south`, `north`, `up`, or `down`.
 
 From 1.20 and later there is also a new 'blocktest' command that supports the above keywords but in addition also supports these. Preferably use this instead of 'block' as it is more flexible:
@@ -519,7 +546,30 @@ Contrast above example with the old syntax where it would compare the amount of 
 
 ### Conditions
 
-* Table with all possible conditions [this page](./control-mods-20-table.md)
+Use the [condition table](./control-mods-20-table.md) to check which files accept each condition. Within a rule, all conditions must match.
+
+#### Mobs and spawn sources
+
+* <Anchor id="ic-mob" />`mob` selects one entity type ID or a list of IDs. A list matches any of the listed types.
+* <Anchor id="ic-hostile" />`hostile` and <Anchor id="ic-passive" />`passive` select mobs by category. For example, `"hostile": true` matches hostile mobs of any type.
+* <Anchor id="ic-spawntype" />`spawntype` checks why the mob spawned. Supply one reason or a list. For example, `spawn_egg` matches spawn eggs, `structure` matches structure generation and `conversion` includes curing a zombie villager. In Minecraft 1.20.1, `/summon` uses `command`. The separate `mob_summoned` reason covers mobs summoned by other mobs.
+* <Anchor id="ic-spawner" />`spawner` checks whether the source is a mob spawner block.
+* <Anchor id="ic-incontrol" />`incontrol` matches attempts from [`spawner.json`](#custom-spawner-system-spawnerjson) when set to `true`. To select mobs created by an [event action](#event-spawn), use `eventspawn`.
+
+#### Location and light
+
+* <Anchor id="ic-dimension" />`dimension` checks the dimension ID, such as `minecraft:overworld`.
+* <Anchor id="ic-biome" />`biome` checks the biome at the position. Use a biome ID such as `minecraft:plains` or a list of IDs.
+* <Anchor id="ic-structure" />`structure` checks whether the position is inside a named structure. Use `structuretags` to select a group of structures.
+* <Anchor id="ic-minheight" />`minheight` and <Anchor id="ic-maxheight" />`maxheight` check the Y coordinate. Both limits include the specified value.
+* <Anchor id="ic-seesky" />`seesky` checks whether the position has a view of the sky. A position can pass this check at night.
+* `minlight` and <Anchor id="ic-maxlight" />`maxlight` check block light from 0 to 15. Sunlight does not count towards these limits.
+* <Anchor id="ic-blockoffset" />`blockoffset` moves the position used by a [block filter](#block-filters). Use `x`, `y` and `z` for relative offsets, or `{"look": true}` to check the block a player is looking at.
+
+#### Other common conditions
+
+* <Anchor id="ic-playerhelditem" />`playerhelditem` checks an [item filter](#item-filters) against the player's main hand. Use `offhanditem` for the off hand. In [click rules](#choose-the-target-and-hand), `helditem` checks the hand used for the click.
+* <Anchor id="ic-random" />`random` gives the rule a chance to match on each check. For example, `0.5` means a 50% chance.
 
 #### KubeJS server persistent data
 
@@ -554,7 +604,7 @@ The `int` and `double` forms accept `=`, `==`, `!=`, `<>`, `>`, `>=`, `<`, and `
 
 A missing persistent-data value does not match. A value also does not match when its stored type is incompatible; for example, the string `"5"` is not a number. Numeric values in `server.persistentData` work with both `int` and `double` checks. A `double` comparison keeps the decimal part and does not truncate it to an integer.
 
-The condition is available in `spawn.json`, `summonaid.json`, `loot.json`, `experience.json`, `effects.json`, `breakevents.json`, `placeevents.json`, `leftclicks.json`, and `rightclicks.json`. It is also available in `phases.json`, in the `conditions` object of `events.json`, and inside the `and` and `not` blocks of a `spawner.json` `conditions` object. It is not a top-level `spawner.json` condition. See the [complete KubeJS examples](./control-mods-20-examples.md#kubejs-server-persistent-data-conditions).
+The condition is available in `spawn.json`, `summonaid.json`, `loot.json`, `experience.json`, `effects.json`, `breakevents.json`, `placeevents.json`, `leftclicks.json`, and `rightclicks.json`. It is also available in `phases.json`, in the `conditions` object of `events.json`, and inside the `and` and `not` blocks of a `spawner.json` `conditions` object. It is not a top-level `spawner.json` condition. See the [complete KubeJS examples](../examples/control-mods-20-examples.md#kubejs-server-persistent-data-conditions).
 
 ### Actions
 
@@ -562,21 +612,21 @@ In this section all the actions per rule type are listed.
 
 The following actions are possible in all rules:
 
-* `setphase`: this is a string representing a phase that will be set
+* <Anchor id="ic-setphase" />`setphase`: this is a string representing a phase that will be set
 * `clearphase`: this is a string representing a phase that will be cleared
 * `togglephase`: this is a string representing a phase that will be toggled
-* `changenumber`: this is a string representing a change for a number. See the number system section for more information
-* `customevent`: this is a string representing a custom event that will be fired. See the event system section for more information
+* <Anchor id="ic-changenumber" />`changenumber` updates a [named counter](#changing-a-counter). For example, `"changenumber": "kills=+1"` adds one to `kills`.
+* <Anchor id="ic-customevent" />`customevent`: this is a string representing a custom event that will be fired. See the event system section for more information
 
 #### Spawn and SummonAid
 
 For `spawn.json` the following actions are supported:
 
 * `result`: this is either 'deny', 'allow', 'default', or not specified. If you don't specify a result then whatever other mob control mods have decided is preserved. If you specify a result then In Control will take over (since the In Control rule will fire last). Use 'deny' to block the spawn. If 'allow' is used then the spawn will be allowed even if vanilla would normally disallow it (i.e. too much light). If 'default' is used then it is possible the spawn can still be denied if there is not enough light for example. Unless 'deny' is used then you can use any of the following actions:
-* `nbt`: allows you to add NBT to a spawned mob
+* <Anchor id="ic-spawn-nbt" />`nbt`: allows you to add NBT to a spawned mob
 * `customname`: allows you to set a custom name for the spawned mob
-* `healthmultiply`: this is a floating point number representing a multiplier for the maximum health of the mob that is spawned. Using 2 here for example would make the spawned mob twice as strong.
-* `healthadd`: this is a floating point number that is added to the maximum health
+* <Anchor id="ic-healthmultiply" />`healthmultiply`: this is a floating point number representing a multiplier for the maximum health of the mob that is spawned. Using 2 here for example would make the spawned mob twice as strong.
+* <Anchor id="ic-healthadd" />`healthadd`: this is a floating point number that is added to the maximum health
 * `healthset`: this is a floating point number that is used as the maximum health
 * `speedmultiply`: this is a floating point number representing a multiplier for the speed of the mob
 * `speedadd`: this is a floating point number that is added to the speed
@@ -603,11 +653,11 @@ For `spawn.json` the following actions are supported:
 * `knockbackresistanceadd`: this is a floating point number that is added to the knockback resistance
 * `knockbackresistanceset`: this is a floating point number that is used as the knockback resistance
 * `angry`: this is a boolean that indicates if the mob will be angry at and/or target the nearest player. For zombie pigman this will make them angry at the player immediatelly. Same for enderman and wolves
-* `potion`: this is either a single string or a list of strings. Every string represents a potion effect which is indicated like this: `<potion>,<duration>,<amplifier>`. For example "minecraft:invisibility,10,1"
+* <Anchor id="ic-potion" />`potion`: this is either a single string or a list of strings. Every string represents a potion effect which is indicated like this: `<potion>,<duration>,<amplifier>`. For example "minecraft:invisibility,10,1"
 * `potionnoparticles`: same as 'potion' but without particles
 * `helditem`: this is either a single string or a list of strings. Every string represents a possible item that the spawned mob will carry in its hand. This works only with mobs that allow this like skeletons and zombies. You can also specify a weight with this by adding `<number>=` in front of the string. Like this: "1=minecraft:diamond_sword", "2=minecraft:iron_sword"
 * `armorboots`: this is either a single string or a list of strings representing random armor that the spawned mob will wear
-* `armorhelmet`: is either a single string or a list of strings representing random armor that the spawned mob will wear
+* <Anchor id="ic-armorhelmet" />`armorhelmet`: is either a single string or a list of strings representing random armor that the spawned mob will wear
 * `armorlegs`: is either a single string or a list of strings representing random armor that the spawned mob will wear
 * `armorchest`: is either a single string or a list of strings representing random armor that the spawned mob will wear
 * `ai`: this is a json describing how the ai of the mob should be modified when it spawns. See below for more information on the AI system
@@ -647,14 +697,14 @@ Then there are a number of actions:
 
 * `explosion`: this is a string as follows: `<strength>,<flaming>,<smoking>`. For example `10,true,true` and it will cause an explosion with the given strength
 * `setblock` accepts a block ID such as `"minecraft:glass"` or a block with state properties such as `{"block":"minecraft:chest","properties":[{"name":"facing","value":"west"}]}`.
-* `give`: this is either a single string or a list of strings. Every string represents a possible item that the player will get. You can also specify a weight with this by adding `<number>=` in front of the string. Like this: `1=minecraft:diamond_sword`, `2=minecraft:iron_sword`
+* <Anchor id="ic-give" />`give`: this is either a single string or a list of strings. Every string represents a possible item that the player will get. You can also specify a weight with this by adding `<number>=` in front of the string. Like this: `1=minecraft:diamond_sword`, `2=minecraft:iron_sword`
 * `drop`: this is either a single string or a list of strings. Every string represents a possible item that will be dropped. You can also specify a weight with this by adding `<number>=` in front of the string. Like this: `1=minecraft:diamond_sword`, `2=minecraft:iron_sword`
 * `potion`: this is either a single string or a list of strings. Every string represents a potion effect which is indicated like this: `<potion>,<duration>,<amplifier>`. For example `minecraft:invisibility,10,1`
 * `potionnoparticles`: same as 'potion' but without particles
 * `fire`: this is an integer representing the number of seconds that the player should be put on fire
 * `clear`: clear all potion effects
 * `message`: give a message to the player
-* `damage`: this is a string with a damage source name followed by an amount of damage. For example `fall=1.0` which would give `1.0` fall damage. All vanilla damage sources are supported (like 'inFire', 'lightningBolt', 'lava', 'cramming', outOfWorld', 'magic', ...)
+* <Anchor id="ic-damage" />`damage`: this is a string with a damage source name followed by an amount of damage. For example `fall=1.0` which would give `1.0` fall damage. All vanilla damage sources are supported (like 'inFire', 'lightningBolt', 'lava', 'cramming', outOfWorld', 'magic', ...)
 * `setstate`: if EnigmaScript is present this can be used to set a state with a string like this `state=value`
 * `setpstate`: if EnigmaScript is present this can be used to set a player state with a string like this `state=value`
 * `command`: this is a string representing a command that will be executed. The @p will be replaced with the player name. For example `give @p minecraft:diamond_sword`
@@ -713,14 +763,13 @@ The expanded click rules are available starting with these versions. The last co
 
 Use `matchnbt` and `nbt` for fields that Minecraft or the target mod saves. Supply a JSON object or a quoted SNBT compound. Numeric types matter when matching, so use `"matchnbt":"{Health:100f}"` for a float. Merging preserves unrelated fields and replaces lists as a whole. On 1.21.1 and the 26.x versions above, you can also edit saved block entity components with `"nbt":{"components":{"minecraft:custom_data":{"serviced":true}}}`.
 
-Use `entitydata`, `notentitydata` and `setentitydata` for your own progress flags. The target mod does not need to know about them. See [click examples for blocks and entities](./control-mods-20-examples.md#left-click-examples) and [a two-step repair](./control-mods-20-examples.md#repair-an-entity-in-two-steps).
+Use `entitydata`, `notentitydata` and `setentitydata` for your own progress flags. The target mod does not need to know about them. See [click examples for blocks and entities](../examples/control-mods-20-examples.md#left-click-examples) and [a two-step repair](../examples/control-mods-20-examples.md#repair-an-entity-in-two-steps).
 
 ## Phase System
 
-The phase system allows you to define global conditions and give them a name.
-In Control rules can then use these phases so that they are only active if one or more phases are active.
-This is much more efficient as the global conditions are evaluated once every 10 ticks as opposed to every time a mob tries to spawn.
-In addition, it is much cleaner. Phases only work with a limited set of conditions (only conditions that are globally true):
+A phase gives a name to a set of conditions shared across the save. Several rules can check the same phase without repeating its conditions. In Control normally evaluates automatic phases once every 10 ticks. It also checks them before running [`day_started` rules](#start-of-a-new-day).
+
+You can use these conditions in `phases.json`.
 
 * `time`, `mintime` and `maxtime`
 * `daycount`, `mindaycount` and `maxdaycount`
@@ -729,8 +778,7 @@ In addition, it is much cleaner. Phases only work with a limited set of conditio
 * `state`
 * `kubejs`: tests one or more top-level values in KubeJS's `server.persistentData`; KubeJS must be installed
 
-Since 1.20.1 it is now also possible to set phases from `spawn.json` or some other rule files. Note that these phases should be separate
-from the phases defined in `phases.json` because otherwise setting them will have no effect.
+You can also set phases from commands and rule files. Give manually controlled phases their own names so the next automatic check in `phases.json` does not overwrite them. Use [`phase_changed`](#phase-changes) to react when either kind of phase starts or ends.
 
 ## AI System
 
@@ -753,18 +801,11 @@ Goals and targets have the same structure. It's a json with the following possib
 
 ## Number System
 
-The number system is similar to the phase system in that it is also state that is remembered by In Control and
-that can be used in various places (rules, spawner, event system) to conditionally allow or disallow the
-execution of a rule. Numbers are basically integers with a name and a value. The value can be changed by
-various systems (like the 'changenumber' action in a rule or the 'number' action in an event).
+In Control stores named integer counters in the save. All players share them. Use [`/incontrol numbers`](#commands) to inspect their current values.
 
-When a number is used as a condition (either in a rule or in a condition for an event) then it is a JSON
-object with the following keys:
+### Checking a counter
 
-* `name`: the name of the number
-* `expression`: an expression in which the number will be used. See the numeric expression section higher up in this wiki for more information
-
-For example. Here is a condition that tests if a number is larger then 10:
+Use `name` and a [numeric expression](#numeric-expressions) to test a counter in a rule, spawner or event condition. This check passes when `counter` is greater than 10.
 
 ```json
 {
@@ -773,116 +814,269 @@ For example. Here is a condition that tests if a number is larger then 10:
 }
 ```
 
-When a number is set to a value (either in a rule or in an action for an event) then it is a string
-which basically represents a series of operators and operands. Examples are the best way to explain this.
+### Changing a counter
 
-In case of a rule (like `spawn.json`):
+In `events.json`, supply the counter name and the operation in a [`number` action](#event-number). In other rule files such as `spawn.json`, put the operation after the equals sign in [`changenumber`](#ic-changenumber).
 
-Add 1 to a number called `counter`:
+Starting with the [builds listed in the version notes](#version-notes), use a leading integer to set the counter to that value. Start with an operator to change its current value. For example, `"10"` sets the counter to ten and `"+10"` adds ten.
 
-```json
-{
-  ...
-  "changenumber": "counter=+1"
-}
-```
-
-Or from events. Here we set a specific number to a constant value:
+To set `counter` to ten in `events.json`, use this action.
 
 ```json
 {
-  "name": "counter",
-  "value": "10"
+  "number": {"name": "counter", "value": "10"}
 }
 ```
 
-Increase the number with 1:
+The equivalent in `spawn.json` is `"changenumber": "counter=10"`. Both actions apply operations **from left to right**.
 
-```json
-{
-  "name": "counter",
-  "value": "+1"
-}
-```
+| Operation | Effect | Result if the counter starts at 7 |
+|---|---|---|
+| `"0"` | Reset to zero | 0 |
+| `"10"` | Set to ten | 10 |
+| `"+10"` | Add ten | 17 |
+| `"60-1"` | Set to 60, then subtract one | 59 |
+| `"*2-1"` | Double the current value, then subtract one | 13 |
+| `"*0+10"` | Multiply by zero, then add ten | 10 |
 
-Multiply the number with 2 and subtract 1:
+:::tip Upgrading existing packs
+Earlier builds skip the first digit of an assignment. A single digit is rejected, and `"123"` sets 23. If you relied on that result, change the expression to `"23"` when upgrading. Quoted `"010"` still sets ten. Expressions starting with an operator keep their behavior.
 
-```json
-{
-  "name": "counter",
-  "value": "*2-1"
-}
-```
-
-
-
+For packs that also run on versions without the fix, use `"*0"` to reset to zero or `"*0+10"` to set ten. This works in both `number` and `changenumber`.
+:::
 
 ## Areas
 
-Areas are defined in `areas.json` and can be used in various rules like `spawn.json`. There are two types of areas: `box` and `sphere`.
-Check the example below to see how you can define an area. You can also use the `incontrol area` command to see if you are in an area in game.
+Define named regions in `areas.json`. Use `/incontrol area` to check your position. A single definition can control spawns, trigger [entry and exit rules](#entering-and-leaving-areas) and select the audience for [messages, sounds and particles](#audience-and-position).
 
-Areas support the following keywords. All of these are required:
+Every area needs these fields.
 
-* 'dimension': the dimension defining the area
-* 'name': the name of the area
-* 'type': the type of the area. Can be 'box', 'sphere', or 'cylinder'
-* 'x', 'y', 'z': the center of the area
-* 'dimx', 'dimy', 'dimz': the size of the area
+| Fields | Meaning |
+|---|---|
+| `name`, `dimension` | A unique name and a dimension ID such as `minecraft:overworld` |
+| `type` | `box`, `sphere` or `cylinder` |
+| `x`, `y`, `z` | Center block |
+| `dimx`, `dimy`, `dimz` | Distance from the center along each axis. A box with `x` set to 100 and `dimx` set to 2 includes x coordinates 98 through 102. |
+
+Use positive radii on the curved axes of spheres and cylinders. See the [crypt example](../examples/control-mods-20-examples.md#open-a-crypt-on-entry-and-reset-it-on-exit) for a complete area and the rules that use it.
+
+### Preview an area
+
+Run `/incontrol viewarea <name> [seconds]` in the area's dimension to see its boundary. Only you see the particles, even on a vanilla client. You need permission level 2. You can leave spawn debugging off.
+
+To try it with the [crypt example](../examples/control-mods-20-examples.md#open-a-crypt-on-entry-and-reset-it-on-exit), save `areas.json`, run `/incontrol reload` and stand near the crypt in the Overworld.
+
+- `/incontrol viewarea crypt` shows the outline for **30 seconds**.
+- `/incontrol viewarea crypt 90` shows it for 90 seconds. Use a positive whole number of seconds.
+- `/incontrol viewarea off` stops the preview early. The last particles fade away.
+
+Cyan particles trace the outside edges of the blocks included in the area. At your feet, an extra horizontal outline shows where you'll cross the boundary. Spheres and cylinders can look angular because the outline follows the same block rounding as your rules.
+
+![Cyan particles outlining a box above a grass platform in Minecraft](../../../assets/incontrol/viewarea.png)
+
+**Can't see the outline?** Only lines within 64 blocks of you appear. If you're in the middle of a large area, walk towards a side. Starting another preview replaces the previous one. Reloading the rules, changing dimensions or disconnecting ends the preview.
+
+Press **Tab** to complete a name from `areas.json`. You can shorten `/incontrol` to `/ctrl`. Quote names with spaces, as in `/ctrl viewarea "main hall"`. To preview an area named `off`, use `/ctrl viewarea "off"`.
 
 ## Events
 
-Events are a new powerful system that allows you to spawn mobs when something happens. Currently the `block_broken`, `mob_killed`, `command`, and `custom` events are supported.
+Put event rules in a JSON array in `config/incontrol/events.json`. Choose a [trigger](#event-triggers) with `on`, give it any required `parameters`, then put the [actions](#event-actions) alongside `on`. Optional [conditions](#event-conditions) decide whether the rule runs.
 
-Events are defined in `events.json` and have the following structure:
+For example, this file announces each new day to everyone online.
 
-* `on`: this is a string representing the event that will trigger this event. Currently the following events are supported:
-  * `block_broken`: this event is triggered when a block is broken
-  * `mob_killed`: this event is triggered when a mob is killed
-  * `custom`: this is a custom event as fired from any rule where `customevent` is used
-* `parameters`: this is a JSON object with parameters that are specific to the event. See below for more information.
-* `conditions`: this is a JSON object with generic conditions. The following keys are supported:
-  * `dimension`: this is a string or a list of strings representing the dimension(s) in which the event will trigger
-  * `random`: this is a floating point number between `0` and `1` representing the chance that the event will trigger
-  * `phase`: this is a string or a list of strings representing the phase(s) that must be active for the event to trigger
-  * `number`: this is a json object (or a list) with two keys:
-      * `name`: the name of the number to test
-      * `expression`: an expression in which the number will be used. See the numeric expression section higher up in this wiki for more information
-  * `kubejs`: one variable check or a list of checks against KubeJS's `server.persistentData`. See [KubeJS server persistent data](#kubejs-server-persistent-data)
-* `spawn`: this is an optional JSON object with the following structure:
-  * `mob`: this is a string or a list of strings representing the mob(s) that will be spawned
-  * `mincount`/`maxcount`: the minimum/maximum amount of mobs to spawn. Default is 1 for both
-  * `mindistance`/`maxdistance`: the minimum/maximum distance from the event to spawn the mob
-  * `attempts`: the number of attempts to spawn the mob. Default is 10
-  * `norestrictions`: if this is true then the mob specific restrictions on spawning are ignored
-* `phase`: this is an optional JSON object with the following structure:
-  * `set`: this is a boolean indicating if the phase(s) will be set. If this is not specified then it is assumed to be true
-  * `names`: this is a string or a list of strings representing the phase(s) that will be set or cleared
-* `number`: this is an optional JSON object with the following structure:
-  * `name`: the name of the number to change
-  * `value`: this is a value in a special format. See below for more information
-* `command`: this is an optional JSON array of strings representing commands that will be executed when the event is triggered. The @p will be replaced with the player name if applicable
+```json title="events.json"
+[
+  {
+    "on": "day_started",
+    "message": {"to": "all", "text": "Good morning! It is day {day}."}
+  }
+]
+```
 
-The value as used in the number action is a string which basically represents a series of operators
-and operands. This is explained in the section about numbers above.
+**All matching rules run in file order.** A later rule can see a phase or number changed by an earlier rule. The [examples library](../examples/control-mods-20-examples.md#event-examples) has complete files and in-game tests.
 
+### Event triggers
 
-Mobs spawned through this system will still go through `spawn.json` and can be distinguished with the `eventspawn` tag.
+| `on` | What starts the event | Actor and origin |
+|---|---|---|
+| [`block_broken`](#block-broken) | A player breaks a matching block. | Breaking player and broken block |
+| [`mob_killed`](#mob-killed) | A matching mob dies. | Killer, if available, and the block where the victim died |
+| [`custom`](#custom-event) | Another rule fires a named event. | No actor. Original dimension and block position. |
+| [`phase_changed`](#phase-changes) | A named phase starts or ends. | No actor. Overworld spawn. |
+| [`area_entered`](#area-entered) | A player enters a named area. | Entering player and first block inside |
+| [`area_left`](#area-left) | A player leaves a named area. | Departing player, if still online, and last block inside |
+| [`day_started`](#start-of-a-new-day) | In Control advances its day counter at dawn. | No actor. Overworld spawn. |
 
-The `mob_killed` event supports the following parameters:
+#### Trigger: `block_broken` {#block-broken}
 
-* `mob`: this is a string or a list of strings for the mob to detect
-* `player`: this is a boolean indicating if the player should be the one that kills the mob
+Set `parameters.block` to a [block filter](#block-filters). For example, `"parameters": {"block": "minecraft:diamond_ore"}` matches a player mining regular diamond ore. Actions can target the miner or use the broken block as their origin.
 
-The `block_broken` event supports the following parameters:
+[Example with a private chime and particles at the ore](../examples/control-mods-20-examples.md#mark-a-broken-block-with-particles)
 
-* `block`: this is a json object for the block that has to be broken
+#### Trigger: `mob_killed` {#mob-killed}
 
-See the examples below on how to use this.
+Set `parameters.mob` to the victim's entity ID or a list of IDs. Add `"player": true` inside `parameters` to require a player kill. Omit `player` or set it to `false` to allow any cause of death, including falls and attacks by other mobs.
 
-The `custom` event supports the following parameters:
+[Example counting zombies killed by players](../examples/control-mods-20-examples.md#show-a-private-kill-counter)
 
-* `name`: this is a string representing the name of the custom event
+#### Trigger: `custom` {#custom-event}
+
+Set `parameters.name` to the name used by `customevent` in the originating rule. For example, `"customevent": "chicken_instead"` in `spawn.json` pairs with `"parameters": {"name": "chicken_instead"}` in `events.json`.
+
+In Control queues the event with its original dimension and block position. It has no actor, so choose an explicit [audience](#audience-and-position) for messages.
+
+[Example replacing zombies from a mob spawner](../examples/control-mods-20-examples.md#changing-what-a-spawner-spawns)
+
+#### Trigger: `phase_changed` {#phase-changes}
+
+For `phase_changed`, set `parameters.phase` to the name of a [phase](#phase-system). Inside `parameters`, add `"active": true` for the start or `"active": false` for the end. Omit `active` to match both.
+
+Automatic checks, commands and rule actions can all change a phase. Setting an already active phase or clearing an inactive one does nothing. Loading a save and the first automatic check establish the initial state silently.
+
+In Control delivers changes in order once per save at the start of an Overworld tick, after automatic phase checks. `parameters.active` tests the recorded change. `conditions.phase` checks which phases are active when the rule runs. Requiring the very phase that just ended will usually prevent the end rule from running.
+
+[Example and test commands for starting and ending a siege](../examples/control-mods-20-examples.md#announce-the-start-and-end-of-a-siege)
+
+#### Trigger: `area_entered` {#area-entered}
+
+Set `parameters.area` to the name of an [In Control area](#areas). By default every arrival counts, including a player logging in inside the area. Add `"first": true` inside `parameters` for the first arrival in an empty area, or `"first": false` for arrivals while someone is already inside.
+
+See [how In Control counts crossings](#entering-and-leaving-areas) to match a specific number of occupants.
+
+#### Trigger: `area_left` {#area-left}
+
+Set `parameters.area` to the name of an [In Control area](#areas). By default every departure counts, including a player disconnecting inside the area. Add `"last": true` inside `parameters` for the departure that empties the area, or `"last": false` for departures while someone stays behind.
+
+The origin is the last block the player occupied inside the area. If the player disconnects, actions that need an actor have no target.
+
+#### Entering and leaving areas
+
+Both [`area_entered`](#area-entered) and [`area_left`](#area-left) accept `playersbefore` and `playersafter` inside `parameters`. Each filter matches an exact non-negative player count immediately before or after the crossing. For example, `"playersafter": 2` on entry matches the second arrival.
+
+In Control checks the block at each online player's feet at the end of each server tick. The first check after loading or reloading records occupants silently. Teleports and dimension changes count. A visit entirely between checks is invisible.
+
+Overlapping areas work independently. If players swap places during one tick, arrivals count toward occupancy before departures so the area stays occupied. Exit actions run before entry actions.
+
+[Example with first arrival, individual visits and last departure](../examples/control-mods-20-examples.md#open-a-crypt-on-entry-and-reset-it-on-exit)
+
+#### Trigger: `day_started` {#start-of-a-new-day}
+
+`day_started` fires **once for the whole save** each time In Control observes the Overworld change from night to day. Sleeping through the night and using `/time set day` at night both count. Creating a world, reloading rules, setting the counter with `/incontrol days` or jumping from daytime to daytime does not trigger the event.
+
+Omit `parameters` for every dawn. To choose a schedule, put [`daycount`, `mindaycount` and `maxdaycount`](#day-intervals) in `parameters`. For example, `{"daycount": 7}` matches every seventh dawn and `{"daycount": "eq(7)"}` matches only day 7. The lower bound is inclusive and the upper bound is exclusive.
+
+Automatic phases refresh before these rules run. All rules for the same dawn use the new day number for their schedule, even if a command changes the counter during the event.
+
+[Example with a daily reset and a weekly announcement](../examples/control-mods-20-examples.md#refill-a-daily-bounty-pool)
+
+### Event conditions
+
+All checks inside `conditions` must pass. These filters apply to every event type.
+
+| Key | What it checks |
+|---|---|
+| `dimension` | The event dimension matches one ID or one of a list of IDs. For day and phase events this is the Overworld. |
+| `random` | Chance from 0 to 1. For example, 0.25 gives the rule a 25% chance. |
+| `phase` | The named phase is active, or every phase in a list is active. |
+| `number` | A named counter passes a [numeric expression](#numeric-expressions), for example `{"name":"kills","expression":"ge(10)"}`. You can supply a list of checks. |
+| `kubejs` | One or more checks against [KubeJS server persistent data](#kubejs-server-persistent-data). |
+
+### Event actions
+
+Use each action at most once per rule. The table shows the execution order, regardless of the order of the JSON fields. For example, a message can display the value just updated by `number`.
+
+| Action | What it does |
+|---|---|
+| [`spawn`](#event-spawn) | Tries to spawn mobs near the event origin. |
+| [`phase`](#event-phase) | Activates or clears one or more phases. |
+| [`number`](#event-number) | Updates a shared counter. |
+| [`message`](#messages) | Sends text to chat or the action bar. |
+| [`sound`](#sounds) | Plays a registered sound. |
+| [`particle`](#particles) | Shows a particle effect. |
+| [`command`](#event-command) | Runs a list of commands at the event origin. |
+
+#### Action: `spawn` {#event-spawn}
+
+Set `mob` to an entity ID or a list of IDs. For example, `"spawn": {"mob": "minecraft:chicken"}` tries to spawn one chicken. With a list, In Control picks one mob type at random for the whole group.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `mincount`, `maxcount` | Minimum and maximum number of mobs to try to spawn | 1 and 1 |
+| `mindistance`, `maxdistance` | Minimum and maximum distance in blocks from the event origin | 0 and 10 |
+| `attempts` | Number of positions to try per mob | 10 |
+| `norestrictions` | Skip the usual spawn position check. The mob still needs room. | `false` |
+
+Event spawns still go through `spawn.json`, where `eventspawn` identifies them.
+
+[Example spawning chickens when a cow dies](../examples/control-mods-20-examples.md#events-spawn-chickens-when-a-cow-is-killed)
+
+#### Action: `phase` {#event-phase}
+
+Set `names` to a [phase](#phase-system) name or a list of names. The action activates the phases by default. To clear them, set `set` to `false`, as in `"phase": {"names": "crypt_active", "set": false}`. An actual change can trigger [`phase_changed`](#phase-changes).
+
+[Example activating a phase on the first arrival and clearing it on the last departure](../examples/control-mods-20-examples.md#open-a-crypt-on-entry-and-reset-it-on-exit)
+
+#### Action: `number` {#event-number}
+
+Supply a counter `name` and a `value`. For example, `"number": {"name": "kills", "value": "+1"}` adds one to `kills`. See [changing a counter](#changing-a-counter) for direct assignments and version compatibility. A [message](#messages) in the same rule can display the new total with `{number:kills}`.
+
+[Example resetting a bounty pool at dawn](../examples/control-mods-20-examples.md#refill-a-daily-bounty-pool)
+
+#### Audience and position
+
+For `message`, `sound` and `particle`, use the object form with `to` to choose **who** receives the action.
+
+| `to` | Recipients |
+|---|---|
+| `actor` | The player who caused the event. If the actor is missing or is a mob, this action is skipped. |
+| `area:crypt` | All players currently inside the named area `crypt` in its own dimension |
+| `dimension` | All players in the event dimension |
+| `all` | All online players across dimensions |
+
+A message defaults to `actor`. For events without a player, such as `day_started`, choose an audience explicitly.
+
+Sounds and particles also accept `at` to choose **where** the effect plays. Without `to`, nearby players experience the effect at the event origin. With `to`, each recipient gets the effect at their own position by default.
+
+| `at` | Location |
+|---|---|
+| `origin` | Center of the event block from the [trigger table](#event-triggers) |
+| `actor` | Current position of the causing entity. If absent, the effect is skipped. |
+| `recipient` | Each recipient's feet. Requires `to`. |
+
+Normal distance and dimension limits still apply to positional effects. For example, `"to": "actor", "at": "origin"` lets only the killer see particles where the mob died, provided the killer is close enough.
+
+#### Action: `message` {#messages}
+
+Use `"message": "Welcome!"` for private chat. In object form, choose the [audience](#audience-and-position) with `to` and use either `text` for literal text or `translate` for a translation key. Add `"actionbar": true` to display the message above the hotbar. With `translate`, pass an optional `with` array of strings for the translation arguments.
+
+Literal text and translation arguments can include `{actor}` (the actor's name, empty if absent), `{day}` (the current day counter) and `{number:name}` (the current value of a shared number, zero if unset).
+
+[Example with a private kill counter and a translation](../examples/control-mods-20-examples.md#show-a-private-kill-counter)
+
+#### Action: `sound` {#sounds}
+
+Use `"sound": "minecraft:block.bell.use"` for a bell at the event origin. The object form requires `id` and accepts `to` and `at` for [audience and position](#audience-and-position). Optional `volume` and `pitch` default to 1. Volume must be non-negative and pitch must be positive. `source` selects a Minecraft `/playsound` category such as `block` or `player` and defaults to `master`.
+
+[Example with a bell for players in a crypt](../examples/control-mods-20-examples.md#open-a-crypt-on-entry-and-reset-it-on-exit)
+
+#### Action: `particle` {#particles}
+
+Use `"particle": "minecraft:flame"` for a single particle at the event origin. In object form, supply `id` and optionally choose the [audience and position](#audience-and-position) with `to` and `at`. For particles that require extra data, include the particle options in the ID string using the `/particle` syntax for your Minecraft version.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `count` | Whole number from 1 to 4096 | 1 |
+| `offset` | Move the center by `[x, y, z]` blocks | `[0, 0, 0]` |
+| `spread` | Non-negative spread for all axes, or three axis values | 0 |
+| `speed` | Non-negative particle speed | 0 |
+
+[Example with particles at a broken ore block](../examples/control-mods-20-examples.md#mark-a-broken-block-with-particles)
+
+#### Action: `command` {#event-command}
+
+Supply a list of command strings, even for one command. In Control runs them in list order at the [event origin](#event-triggers). `@s` refers to the actor when present. `@p` selects the nearest player to the origin, who may be someone else.
+
+For example, `"command": ["give @s minecraft:emerald 1"]` rewards the player who broke a block. For a [`mob_killed`](#mob-killed) reward, add `"player": true` inside `parameters` so the killer is a player.
 
 ## Custom Spawner System (spawner.json)
 
@@ -911,11 +1105,11 @@ The following JSON keys are possible in the root of every rule:
   * 'cloneTab'
   * 'cloneName'
 * `weights`: an optional list of weights which will be used in combination with the mobs specified by 'mob'. By using weights you can give some spawns more importance
-* `mobsfrombiome`: this is a string that can be equal to 'monster', 'creature', 'ambient', 'water_creature', 'water_ambient', or 'misc'. Use this instead of specifying 'mob' manually. This will let the spawn take a random mob (given weight) that is valid for the current biome
+* <Anchor id="ic-mobsfrombiome" />`mobsfrombiome`: this is a string that can be equal to 'monster', 'creature', 'ambient', 'water_creature', 'water_ambient', or 'misc'. Use this instead of specifying 'mob' manually. This will let the spawn take a random mob (given weight) that is valid for the current biome
 * `addscoreboardtags`: this is string or list of strings that can be used to add scoreboard tags to the spawned entity
-* `attempts`: the number of times In Control will attempt to find a good position to spawn the mob. By default, this is 1. Note, for good results you typically want at least 20 for this value
-* `persecond`: a floating point number indicating the chance of this rule firing. If this is 0.5 then there is a 50% chance that this rule will spawn a mob (meaning that on average it will fire every 2 seconds). The default is 1, which means the rule fires once per second. The maximum is also 1
-* `amount`: a JSON object containing a 'minimum', 'maximum' and an optional 'groupdistance'. This is the number of mobs that the spawner will attempt to spawn at once. The default is 1 for both. If 'groupdistance' is set then these mobs will spawn in groups (near each other). Note that 'groupdistance' is only for 1.18 and higher
+* <Anchor id="ic-attempts" />`attempts`: the number of times In Control will attempt to find a good position to spawn the mob. By default, this is 1. Note, for good results you typically want at least 20 for this value
+* <Anchor id="ic-persecond" />`persecond`: a floating point number indicating the chance of this rule firing. If this is 0.5 then there is a 50% chance that this rule will spawn a mob (meaning that on average it will fire every 2 seconds). The default is 1, which means the rule fires once per second. The maximum is also 1
+* <Anchor id="ic-amount" />`amount`: a JSON object containing a 'minimum', 'maximum' and an optional 'groupdistance'. This is the number of mobs that the spawner will attempt to spawn at once. The default is 1 for both. If 'groupdistance' is set then these mobs will spawn in groups (near each other). Note that 'groupdistance' is only for 1.18 and higher
 * `conditions`: a JSON object containing a set of conditions (see below)
 
 The following JSON keys are possible in the conditions block (and ONLY those, for other conditions combine with regular spawn rules):
@@ -927,24 +1121,24 @@ Especially 'dimension' since that is mandatory!
 
 * `dimension`: a single dimension or list of dimensions (like 'minecraft:overworld'). This is required. If you don't specify any dimensions then nothing will happen
 * `mindaycount` and `maxdaycount`: the minimum/maximum daycount to allow this rule to work
-* `mindist` and `maxdist`: the minimum/maximum distance to the player for controlling the spawn. By default, this is equal to 24/120.
+* <Anchor id="ic-mindist" />`mindist` and <Anchor id="ic-maxdist" />`maxdist`: the minimum/maximum distance to the player for controlling the spawn. By default, this is equal to 24/120.
 * `minverticaldist` and `maxverticaldist`: the minimum/maximum vertical distance to the player for controlling the spawn.
 * `minheight` and `maxheight`: the minimum/maximum height of the spawn. By default, this is 1/256
-* `norestrictions`: remove the mob specific (usually light related) restrictions on spawning and also prevent 'position' spawn events from firing
+* <Anchor id="ic-norestrictions" />`norestrictions`: remove the mob specific (usually light related) restrictions on spawning and also prevent 'position' spawn events from firing
 * `inliquid`: if true then allow spawning in any liquid (this will ignore the mob specific restrictions it might have on spawning in liquids)
-* `inwater`: if true then allow spawning in water (this will ignore the mob specific restrictions it might have on spawning in liquids)
+* <Anchor id="ic-inwater" />`inwater`: if true then allow spawning in water (this will ignore the mob specific restrictions it might have on spawning in liquids)
 * `inlava`: if true then allow spawning in lava (this will ignore the mob specific restrictions it might have on spawning in liquids)
 * `inair`: if true then allow spawning in the air
-* `maxthis`: the maximum amount of mobs of the given type
+* <Anchor id="ic-maxthis" />`maxthis`: the maximum amount of mobs of the given type
 * `maxtotal`: the maximum amount of mobs total
 * `maxpeaceful`: the maximum amount of passive mobs
-* `maxhostile`: the maximum amount of hostile mobs
+* <Anchor id="ic-maxhostile" />`maxhostile`: the maximum amount of hostile mobs
 * `maxneutral`: the maximum amount of neutral mobs
 * `maxlocal`: this will cause counting in the spawn box around the player. This is somewhat more expensive so use with care
 * `validspawn`: this will add a stronger check to the possible spawn positions to make sure the block is solid as well as correct light and other mob/block specific conditions.
 * `sturdy`: this will add a stronger check to the possible spawn positions to make sure the block is sturdy (not a slab for example)
-* `and`: an additional set of positive conditions that all have to be valid before the spawn can happen. See below for a list of conditions
-* `not`: an additional set of negative conditions. If one of those is true the spawn will not happen. See below for a list of conditions
+* <Anchor id="ic-and" />`and`: an additional set of positive conditions that all have to be valid before the spawn can happen. See below for a list of conditions
+* <Anchor id="ic-not" />`not`: an additional set of negative conditions. If one of those is true the spawn will not happen. See below for a list of conditions
 
 Using conditions in `and` and `not` is a preferred as opposed to doing this in `spawn.json` because it's more optimized. 
 Supported conditions in 'and' and 'not':
@@ -954,11 +1148,11 @@ Supported conditions in 'and' and 'not':
 * `minlight_sky` and `maxlight_sky`: the minimum/maximum sky level for the spawn. The default is 0/15
 * `minlight_full` and `maxlight_full`: the minimum/maximum light level for the spawn (including sky level). The default is 0/15
 * `biome`: a single biome or list of biomes (like 'minecraft:plains')
-* `biometags`: a single biome tag or list of biome tags (like 'minecraft:is_hill')
+* <Anchor id="ic-biometags" />`biometags`: a single biome tag or list of biome tags (like 'minecraft:is_hill')
 * `seesky`: if true then the spawn position must be able to see the sky
 * `cave`: if true then the spawn position must be in a cave
 * `structure`: a single structure or list of structures (like 'minecraft:stronghold')
-* `structuretags`: a single structure tag or list of structure tags (like 'minecraft:is_village')
+* <Anchor id="ic-structuretags" />`structuretags`: a single structure tag or list of structure tags (like 'minecraft:is_village')
 * `hasstructure`: if true then the spawn position must be in a structure
 * `incity`: if true then the spawn position must be in a city
 * `inbuilding`: if true then the spawn position must be in a building
@@ -976,4 +1170,4 @@ Supported conditions in 'and' and 'not':
 
 ## Examples
 
-* An extensive list of examples can be found at [this page](./control-mods-20-examples.md)
+Start with [Common recipes](../examples/control-mods-20-recipes.md) for short configurations, browse the [Examples library](../examples/control-mods-20-examples.md) by topic, or follow a multi-file walkthrough in [Projects](../examples/control-mods-20-projects.md).

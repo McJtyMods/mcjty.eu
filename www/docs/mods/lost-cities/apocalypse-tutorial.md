@@ -176,7 +176,7 @@ The spawn rules ([`spawn.json`](#file-configincontrolspawnjson)) handle the new 
 4. Outside it, give every mob in `#apocalypse:horde` twice the maximum health, 1.5 times the damage, and 1.2 times the speed. Let scarabs, skeleton lackeys, and hunter wolves join outside so the variants can use their summoned companions.
 5. Deny remaining new hostile mobs in the Overworld.
 
-The horde rules use `when: "onjoin"` and `firstjoin: true`. They catch natural and newly summoned mobs, and the multipliers run once per mob. Already-spawned zombies can walk through open entrances, so build a door or airlock for the refuge. [In Control documentation](../control-mods/control-mods.md) · [1.20.1 technical reference](../control-mods/control-mods-20.md)
+The horde rules use `when: "onjoin"` and `firstjoin: true`. They catch natural and newly summoned mobs, and the multipliers run once per mob. Already-spawned zombies can walk through open entrances, so build a door or airlock for the refuge. [In Control documentation](../control-mods/control-mods.md) · [1.20.1 technical reference](../control-mods/reference/control-mods-20.md)
 
 NoSunburn’s settings ([`nosunburn-common.toml`](#file-confignosunburn-commontoml)) protect zombie villagers, husks, and Rotten Creatures mobs from sunlight. They can still take ordinary fire damage. Restart Minecraft after editing this file. After editing In Control’s JSON files, run `/incontrol reload`.
 

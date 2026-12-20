@@ -1,11 +1,13 @@
 ---
-sidebar_position: 5
+sidebar_position: 1
 title: How In Control rules work
+sidebar_label: How rules work
+slug: /mods/control-mods/control-mods-20-concepts
 ---
 
 # How In Control rules work
 
-Read this after completing the [getting started guide](./control-mods-20-getting-started.md). It explains the few ideas that make larger configurations predictable.
+Read this after completing the [getting started guide](../control-mods-20-getting-started.md). It explains the few ideas that make larger configurations predictable.
 
 ## A rule has conditions and actions
 
@@ -65,7 +67,9 @@ Rule 2: Is it hostile?        yes → deny and stop
 
 If the broad hostile denial came first, the zombie exception would never be reached.
 
-The `continue` field is an advanced exception. When it is `true`, the actions of a matching rule run and evaluation continues. `spawner.json` and `loot.json` also differ because all matching rules can contribute. Check the reference for the file you are editing.
+The `continue` field is an advanced exception. When it is `true`, the actions of a matching rule run and evaluation continues. In `spawner.json`, `loot.json` and [`events.json`](./control-mods-20.md#events), all matching rules can contribute.
+
+For example, the first player entering a crypt can trigger **two** rules for the same crossing. A rule with `"first": true` starts the encounter. A second rule with no occupancy filter welcomes every visitor, including the first one. See the [complete crypt example](../examples/control-mods-20-examples.md#open-a-crypt-on-entry-and-reset-it-on-exit).
 
 ## `spawn.json` and `spawner.json` solve different problems
 
@@ -135,4 +139,4 @@ Always give an active spawner rule sensible distance, height, dimension, and cou
 
 ## Internal days are not the Minecraft day number
 
-In Control counts night-to-day transitions. Use `/incontrol days` to see or change its counter. Changing time with the vanilla `/time` command does not directly set this counter.
+In Control counts night-to-day transitions in the Overworld, including sleep. Use `/incontrol days` to inspect the shared counter. Setting it directly with `/incontrol days 6` leaves [`day_started`](./control-mods-20.md#start-of-a-new-day) silent. The next dawn advances the counter to 7 and fires the event once for the whole save.
