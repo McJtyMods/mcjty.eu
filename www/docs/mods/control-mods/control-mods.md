@@ -11,6 +11,8 @@ In Control uses JSON rules to change which mobs spawn, what they drop, and how t
 
 For Minecraft **1.20.1 and newer**, [Getting started](./control-mods-20-getting-started.md) shows you how to choose a file, write your first rule, and test it in game.
 
+Watch the [In Control video tutorial on YouTube](https://youtu.be/hllAZbR6guk).
+
 ### Reference manual
 
 * [How rules work](./reference/control-mods-20-concepts.md) — rule order, spawn stages, and results
